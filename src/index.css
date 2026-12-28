@@ -1,112 +1,145 @@
-@import './fonts.css';
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  --color-paper-canvas: #faf8f5;
-  --color-paper-card: #ffffff;
-  --color-paper-border: #e5e0d8;
-  --color-paper-subtle: #f2eee8;
-  --color-ink-primary: #18181b;
-  --color-ink-graphite: #3f3f46;
-  --color-ink-muted: #52525b;
+  --color-bg: #ffffff;
+  --color-surface: #f6f6f6;
+  --color-border: #d4d4d4;
+  --color-ink: #222222;
+  --color-muted: #666666;
+  --color-accent: #0055aa;
 }
 
 .dark {
-  --color-paper-canvas: #0d1117;
-  --color-paper-card: #161b22;
-  --color-paper-border: #30363d;
-  --color-paper-subtle: #21262d;
-  --color-ink-primary: #ffffff;
-  --color-ink-graphite: #f0f6fc;
-  --color-ink-muted: #8b949e;
+  --color-bg: #111111;
+  --color-surface: #1b1b1b;
+  --color-border: #333333;
+  --color-ink: #e5e5e5;
+  --color-muted: #999999;
+  --color-accent: #6cb6ff;
 }
 
 @layer base {
   html {
-    scroll-behavior: smooth;
+    font-size: 16px;
     text-rendering: optimizeLegibility;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
   }
 
   body {
-    @apply font-sans bg-paper-canvas text-ink dark:bg-slate-canvas dark:text-slate-100 transition-colors duration-150 selection:bg-accent-teal selection:text-white dark:selection:bg-accent-teal-bright dark:selection:text-slate-900;
+    background-color: var(--color-bg);
+    color: var(--color-ink);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.45;
     min-height: 100vh;
-    min-height: 100dvh;
-    -webkit-text-size-adjust: 100%;
-    text-size-adjust: 100%;
+    overflow-x: hidden;
+  }
+
+  a {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  a:hover {
+    opacity: 0.8;
+  }
+
+  hr {
+    border: 0;
+    border-top: 1px solid var(--color-border);
+    margin: 1.5rem 0;
   }
 
   :focus-visible {
-    @apply outline-none ring-2 ring-accent-teal dark:ring-accent-teal-bright ring-offset-2 ring-offset-paper-canvas dark:ring-offset-slate-canvas;
-  }
-
-  select, input, textarea {
-    box-sizing: border-box;
-    max-width: 100%;
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
   }
 }
 
-/* Subtle architectural drafting grid */
-.bg-journal-grid {
-  background-size: 32px 32px;
-  background-image: 
-    linear-gradient(to right, rgba(24, 24, 27, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(24, 24, 27, 0.03) 1px, transparent 1px);
+/* Classic prose styling for Markdown posts */
+.prose {
+  color: var(--color-ink);
+  font-size: 1.0625rem;
+  line-height: 1.55;
 }
 
-.dark .bg-journal-grid {
-  background-image: 
-    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+.prose > * + * {
+  margin-top: 0.95em;
 }
 
-/* Restrained scrollbar */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+.prose h2 {
+  font-size: 1.125rem;
+  font-weight: 600;
+  margin-top: 1.75em;
+  margin-bottom: 0.4em;
+  padding-bottom: 0.2rem;
+  border-bottom: 1px solid var(--color-border);
 }
 
-::-webkit-scrollbar-track {
+.prose h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-top: 1.35em;
+  margin-bottom: 0.3em;
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.35rem;
+}
+
+.prose ul {
+  list-style-type: disc;
+}
+
+.prose ol {
+  list-style-type: decimal;
+}
+
+.prose li + li {
+  margin-top: 0.25em;
+}
+
+.prose blockquote {
+  border-left: 2px solid var(--color-border);
+  padding-left: 0.85rem;
+  color: var(--color-muted);
+}
+
+.prose code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.875em;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  padding: 0.05em 0.3em;
+}
+
+.prose pre {
+  background-color: var(--color-surface) !important;
+  border: 1px solid var(--color-border);
+  padding: 0.75rem 0.9rem;
+  overflow-x: auto;
+  max-width: 100%;
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+.prose pre code {
   background: transparent;
+  border: 0;
+  padding: 0;
+  font-size: inherit;
 }
 
-::-webkit-scrollbar-thumb {
-  background: rgba(120, 113, 108, 0.25);
-  border-radius: 4px;
+.dark .prose .shiki,
+.dark .prose .shiki span {
+  color: var(--shiki-dark) !important;
+  background-color: transparent !important;
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(120, 113, 108, 0.45);
-}
-
-.dark ::-webkit-scrollbar-thumb {
-  background: rgba(139, 148, 158, 0.3);
-}
-
-.dark ::-webkit-scrollbar-thumb:hover {
-  background: rgba(139, 148, 158, 0.5);
-}
-
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-  width: 0 !important;
-  height: 0 !important;
-}
-
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  * {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
+.prose .shiki,
+.prose .shiki span {
+  background-color: transparent !important;
 }

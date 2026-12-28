@@ -1,57 +1,71 @@
 import { describe, it, expect } from 'vitest';
-import { OWNER_DATA } from '../data/owner';
+import { SITE } from '../data/site';
+import { TIMELINE } from '../data/timeline';
 import { PROJECTS } from '../data/projects';
-import { SKILL_CATEGORIES } from '../data/skills';
-import { EXPERIENCES } from '../data/experience';
+import { NOW } from '../data/now';
+import { USES } from '../data/uses';
+import { SKILLS } from '../data/skills';
+import { ABOUT } from '../data/about';
+import { getAllPosts, getPostsByYear } from '../lib/posts';
+import { buildFullTitle, renderMetaTags } from '../lib/seo';
 
-describe('Data Layer & Verification Integrity', () => {
-  it('contains authentic owner identity without fabricated data', () => {
-    expect(OWNER_DATA.name).toBe('Mohd Mohitur Rahaman');
-    expect(OWNER_DATA.email).toBe('mohitur669@gmail.com');
-    expect(OWNER_DATA.website).toBe('https://mohitur.com/');
-    expect(OWNER_DATA.socials.github).toBe('https://github.com/Mohitur669');
-    expect(OWNER_DATA.socials.linkedin).toBe('https://www.linkedin.com/in/mohitur02/');
-    expect(OWNER_DATA.socials.twitter).toBe('https://x.com/mohitur02');
-    expect(OWNER_DATA.socials.instagram).toBe('https://www.instagram.com/mohitur02/');
-    expect(OWNER_DATA.socials.blog).toBe('https://blogs.mohitur.com/');
-    expect(OWNER_DATA.resumePath).toBe('https://cdn-public-document.mohitur.com/resume/Mohd_Mohitur_Rahaman_Resume.pdf');
+describe('Site data integrity', () => {
+  it('has valid site metadata and social links', () => {
+    expect(SITE.name).toBe('Mohd Mohitur Rahaman');
+    expect(SITE.email).toContain('@');
+    expect(SITE.socials.length).toBeGreaterThanOrEqual(4);
   });
 
-  it('contains verified real projects with valid links and architectures', () => {
-    expect(PROJECTS.length).toBe(5);
-    PROJECTS.forEach((project) => {
-      expect(project.id).toBeDefined();
-      expect(project.title).toBeDefined();
-      expect(project.techStack.length).toBeGreaterThan(0);
-      expect(project.links.github).toMatch(/^https:\/\/github\.com/);
-      expect(project.architectureHighlights.length).toBeGreaterThan(0);
+  it('has timeline entries and featured projects', () => {
+    expect(TIMELINE.length).toBeGreaterThan(0);
+    const featured = PROJECTS.filter((p) => p.featured);
+    expect(featured.length).toBeGreaterThanOrEqual(3);
+    expect(featured.length).toBeLessThanOrEqual(4);
+    for (const p of PROJECTS) {
+      expect(p.name.length).toBeGreaterThan(0);
+      expect(p.summary.length).toBeGreaterThan(0);
+      expect(p.role.length).toBeGreaterThan(0);
+      expect(p.stack.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('has /now, /use, skills, and /about content', () => {
+    expect(NOW.lastUpdated).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(NOW.items.length).toBeGreaterThan(0);
+    expect(USES.length).toBeGreaterThan(0);
+    expect(SKILLS.length).toBeGreaterThan(0);
+    expect(ABOUT.paragraphs.length).toBeGreaterThan(0);
+  });
+});
+
+describe('Blog pipeline', () => {
+  it('loads published posts and excludes drafts when includeDrafts is false', () => {
+    const published = getAllPosts({ includeDrafts: false });
+    const all = getAllPosts({ includeDrafts: true });
+
+    expect(published.length).toBeGreaterThan(0);
+    expect(all.length).toBeGreaterThan(published.length);
+    expect(published.every((p) => !p.draft)).toBe(true);
+    expect(published[0]?.html).toContain('shiki');
+  });
+
+  it('groups posts by year descending', () => {
+    const groups = getPostsByYear({ includeDrafts: false });
+    expect(groups.length).toBeGreaterThan(0);
+    expect(groups[0]?.year).toMatch(/^\d{4}$/);
+  });
+});
+
+describe('SEO helper', () => {
+  it('renders title and Open Graph tags', () => {
+    expect(buildFullTitle(SITE.name)).toBe(SITE.name);
+    expect(buildFullTitle('Projects')).toBe(`Projects — ${SITE.shortName}`);
+    const meta = renderMetaTags({
+      title: 'Blog',
+      description: 'Test description',
+      path: '/blog',
     });
-
-    const codeEditor = PROJECTS.find((p) => p.id === 'code-editor');
-    expect(codeEditor?.links.live).toBe('https://editor.mohitur.com');
-
-    const speakit = PROJECTS.find((p) => p.id === 'speakit');
-    expect(speakit?.links.live).toBe('https://speakit.mohitur.com');
-  });
-
-  it('verifies skill taxonomy has valid mappings to projects or domains', () => {
-    expect(SKILL_CATEGORIES.length).toBe(6);
-    SKILL_CATEGORIES.forEach((cat) => {
-      expect(cat.items.length).toBeGreaterThan(0);
-      cat.items.forEach((item) => {
-        expect(['Core', 'Advanced', 'Exploring']).toContain(item.level);
-        expect(item.usedIn.length).toBeGreaterThan(0);
-      });
-    });
-  });
-
-  it('verifies educational milestones match official resume credentials', () => {
-    const kiit = EXPERIENCES.find((e) => e.id === 'kiit-mca');
-    expect(kiit).toBeDefined();
-    expect(kiit?.scoreOrResult).toBe('CGPA: 9.04 / 10');
-
-    const malda = EXPERIENCES.find((e) => e.id === 'malda-bsc');
-    expect(malda).toBeDefined();
-    expect(malda?.scoreOrResult).toBe('CGPA: 8.92 / 10');
+    expect(meta).toContain('<title>Blog — Mohitur</title>');
+    expect(meta).toContain('property="og:url" content="https://mohitur.com/blog"');
   });
 });
