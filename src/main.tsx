@@ -2,19 +2,24 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
 import { ThemeProvider } from './context/ThemeContext';
-import { MotionProvider } from './context/MotionContext';
-import { Analytics } from '@vercel/analytics/react';
-import { SpeedInsights } from '@vercel/speed-insights/react';
 import './index.css';
 
-ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
+import { normalizePath } from './lib/router';
+
+const rootEl = document.getElementById('root') as HTMLElement;
+const renderedRoute = rootEl.dataset.route;
+const currentRoute = normalizePath(window.location.pathname);
+
+const tree = (
   <React.StrictMode>
     <ThemeProvider>
-      <MotionProvider>
-        <App />
-        <Analytics />
-        <SpeedInsights />
-      </MotionProvider>
+      <App />
     </ThemeProvider>
   </React.StrictMode>
 );
+
+if (rootEl.hasChildNodes() && renderedRoute === currentRoute) {
+  ReactDOM.hydrateRoot(rootEl, tree);
+} else {
+  ReactDOM.createRoot(rootEl).render(tree);
+}

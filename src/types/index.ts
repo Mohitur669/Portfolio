@@ -1,77 +1,83 @@
-export interface ArchitectureStage {
-  step: string;
-  name: string;
-  role: string;
-  tech: string;
-  details: string;
+export interface SocialLink {
+  label: string;
+  href: string;
+  icon: 'github' | 'linkedin' | 'x' | 'email';
 }
 
-export interface Project {
-  id: string;
-  title: string;
+export interface SiteConfig {
+  name: string;
+  shortName: string;
   tagline: string;
-  category: 'cloud-backend' | 'fullstack' | 'data-ai' | 'frontend';
-  featured: boolean;
-  flagship?: boolean;
-  pinned?: boolean;
-  stars?: number;
-  forks?: number;
-  status: 'live' | 'production-ready' | 'in-progress' | 'archived';
-  description: string;
-  architectureHighlights: string[];
-  pipelineStages?: ArchitectureStage[];
-  metrics?: string;
-  techStack: string[];
-  systemRole: string; // Used in architecture inspection
-  links: {
-    github: string;
-    live?: string;
-  };
-  image: string;
-  constraints?: string;
-  decisions?: string;
+  subTagline?: string;
+  intro: string;
+  location: string;
+  email: string;
+  resumeUrl: string;
+  url: string;
+  avatar: string;
+  avatarAlt: string;
+  ogImage: string;
+  twitterHandle: string;
+  socials: SocialLink[];
 }
 
-export interface SkillCategory {
+export interface TimelineEntry {
+  id: string;
+  kind: 'experience' | 'education' | 'certification';
+  period: string;
+  title: string;
+  organization: string;
+  url?: string;
+  logo?: string;
+  summary: string;
+}
+
+export interface ProjectEntry {
+  id: string;
   name: string;
-  description: string;
-  items: {
-    name: string;
-    level: 'Core' | 'Advanced' | 'Exploring';
-    iconName: string;
-    usedIn: string[]; // project IDs or roles
+  summary: string;
+  role: string;
+  stack: string[];
+  featured: boolean;
+  links?: {
+    label: string;
+    href: string;
   }[];
 }
 
-export interface ExperienceItem {
-  id: string;
-  period: string;
-  role: string;
-  organization: string;
-  location: string;
-  type: 'education' | 'engineering';
-  scoreOrResult?: string;
-  highlights: string[];
-  technologies?: string[];
+export interface NowData {
+  lastUpdated: string;
+  items: {
+    heading: string;
+    body: string;
+  }[];
 }
 
-export interface SystemNode {
-  id: string;
-  name: string;
-  layer: 'client' | 'edge' | 'gateway' | 'compute' | 'data-ai';
-  subtitle: string;
-  description: string;
-  projectIds: string[];
-  icon: string;
+export interface UsesCategory {
+  category: string;
+  items: {
+    name: string;
+    note?: string;
+    href?: string;
+  }[];
 }
 
-export interface SystemPacketFlow {
-  id: string;
+export interface SkillGroup {
   label: string;
-  shortName?: string;
-  systemName?: string;
-  description: string;
-  tradeoff?: string;
-  nodesTraversed: string[];
-  relatedProjectId: string;
+  items: string[];
+}
+
+export interface BlogFrontmatter {
+  title: string;
+  date: string;
+  tags: string[];
+  summary: string;
+  draft?: boolean;
+}
+
+export interface BlogPost extends BlogFrontmatter {
+  slug: string;
+  html: string;
+  readingTime: string;
+  year: string;
 }

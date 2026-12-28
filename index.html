@@ -1,114 +1,51 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Mohd Mohitur Rahaman — Backend &amp; Cloud Systems Engineer</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mohd Mohitur Rahaman</title>
     <meta
       name="description"
-      content="Portfolio of Mohd Mohitur Rahaman, a software engineer in Kolkata working with Java, Spring Boot, AWS, TypeScript, and Swift. Explore projects and technical work."
-    />
-    <meta
-      name="keywords"
-      content="Mohd Mohitur Rahaman, Mohitur, Mohitur Rahaman, mohitur02, backend engineer Kolkata, Java Spring Boot developer, AWS cloud engineer, software engineer India"
+      content="Personal site of Mohd Mohitur Rahaman, software developer in Kolkata working with Java, Spring Boot, Angular, AWS, and AI/GenAI."
     />
     <meta name="author" content="Mohd Mohitur Rahaman" />
     <link rel="canonical" href="https://mohitur.com/" />
-    <link rel="icon" type="image/webp" href="./img/profile-circle.webp?v=7" />
-    <link rel="apple-touch-icon" href="./img/profile-circle.webp?v=7" />
-    <link rel="alternate icon" href="./favicon.ico?v=7" />
+    <link rel="icon" type="image/webp" href="/img/profile-circle.webp" />
+    <link rel="alternate icon" href="/favicon.ico" />
 
-    <!-- Self-Hosted Font Preloads -->
-    <link rel="preload" href="/fonts/newsreader-normal-400-700.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/inter-normal-400.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/jetbrainsmono-normal-400.woff2" as="font" type="font/woff2" crossorigin />
-
-    <!-- Open Graph / Social Meta -->
-    <meta property="og:type" content="profile" />
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
     <meta property="og:url" content="https://mohitur.com/" />
     <meta property="og:site_name" content="Mohd Mohitur Rahaman" />
-    <meta property="og:title" content="Mohd Mohitur Rahaman — Backend &amp; Cloud Systems Engineer" />
+    <meta property="og:title" content="Mohd Mohitur Rahaman" />
     <meta
       property="og:description"
-      content="Portfolio of Mohd Mohitur Rahaman, a software engineer in Kolkata working with Java, Spring Boot, AWS, TypeScript, and Swift. Explore projects and technical work."
+      content="Personal site of Mohd Mohitur Rahaman, software developer in Kolkata working with Java, Spring Boot, Angular, AWS, and AI/GenAI."
     />
     <meta property="og:image" content="https://mohitur.com/img/profile.png" />
-    <meta property="og:image:alt" content="Mohd Mohitur Rahaman — Software Engineer" />
 
-    <!-- Twitter Meta -->
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:site" content="@mohitur02" />
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary" />
     <meta name="twitter:creator" content="@mohitur02" />
-    <meta name="twitter:title" content="Mohd Mohitur Rahaman — Backend &amp; Cloud Systems Engineer" />
+    <meta name="twitter:title" content="Mohd Mohitur Rahaman" />
     <meta
       name="twitter:description"
-      content="Portfolio of Mohd Mohitur Rahaman, a software engineer in Kolkata working with Java, Spring Boot, AWS, TypeScript, and Swift. Explore projects and technical work."
+      content="Personal site of Mohd Mohitur Rahaman, software developer in Kolkata working with Java, Spring Boot, Angular, AWS, and AI/GenAI."
     />
     <meta name="twitter:image" content="https://mohitur.com/img/profile.png" />
-    <meta name="twitter:image:alt" content="Mohd Mohitur Rahaman — Software Engineer" />
 
-    <!-- Structured Data JSON-LD (Schema.org ProfilePage with Person entity) -->
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "ProfilePage",
-        "dateCreated": "2024-01-01T00:00:00+05:30",
-        "dateModified": "2026-10-26T20:25:00+05:30",
-        "mainEntity": {
-          "@type": "Person",
-          "@id": "https://mohitur.com/#person",
-          "name": "Mohd Mohitur Rahaman",
-          "alternateName": ["Mohitur", "Mohitur Rahaman"],
-          "url": "https://mohitur.com/",
-          "image": "https://mohitur.com/img/about.webp",
-          "jobTitle": "Software Engineer",
-          "description": "Software engineer in Kolkata with a pure mathematics background, building backend services, AWS cloud infrastructure, and tools with Java, Spring Boot, TypeScript, and Swift.",
-          "address": {
-            "@type": "PostalAddress",
-            "addressLocality": "Kolkata",
-            "addressRegion": "West Bengal",
-            "addressCountry": "India"
-          },
-          "alumniOf": [
-            {
-              "@type": "CollegeOrUniversity",
-              "name": "Kalinga Institute of Industrial Technology",
-              "sameAs": "https://kiit.ac.in/"
-            },
-            {
-              "@type": "CollegeOrUniversity",
-              "name": "Malda College",
-              "sameAs": "https://maldacollege.ac.in/"
-            }
-          ],
-          "knowsAbout": [
-            "Java",
-            "Spring Boot",
-            "AWS",
-            "Distributed Systems",
-            "WebSockets",
-            "TypeScript",
-            "Swift",
-            "Python",
-            "PostgreSQL",
-            "Socket.io",
-            "AWS S3",
-            "AWS Polly",
-            "Pure Mathematics"
-          ],
-          "sameAs": [
-            "https://github.com/Mohitur669",
-            "https://www.linkedin.com/in/mohitur02/",
-            "https://x.com/mohitur02",
-            "https://www.instagram.com/mohitur02/",
-            "https://mohitur.com/",
-            "https://blogs.mohitur.com/"
-          ]
-        }
-      }
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('mohitur-theme');
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var isDark = stored === 'dark' || (stored !== 'light' && prefersDark);
+          if (isDark) document.documentElement.classList.add('dark');
+        } catch (e) {}
+      })();
     </script>
   </head>
-  <body class="bg-paper-canvas dark:bg-slate-canvas text-ink dark:text-slate-100 antialiased font-sans">
+  <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

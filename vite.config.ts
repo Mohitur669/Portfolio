@@ -1,11 +1,11 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
+import { markdownPlugin } from './src/lib/vite-markdown';
 
-// https://vitejs.dev/config/
 export default defineConfig({
-  base: './',
-  plugins: [react()],
+  base: '/',
+  plugins: [react(), markdownPlugin()],
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
@@ -18,14 +18,5 @@ export default defineConfig({
   build: {
     target: 'es2022',
     sourcemap: false,
-    chunkSizeWarningLimit: 600,
-    rollupOptions: {
-      output: {
-        manualChunks: {
-          vendor: ['react', 'react-dom'],
-          icons: ['lucide-react'],
-        },
-      },
-    },
   },
 });

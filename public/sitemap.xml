@@ -2,8 +2,44 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://mohitur.com/</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://mohitur.com/projects</loc>
+  </url>
+  <url>
+    <loc>https://mohitur.com/blog</loc>
+  </url>
+  <url>
+    <loc>https://mohitur.com/archive</loc>
+  </url>
+  <url>
+    <loc>https://mohitur.com/now</loc>
+  </url>
+  <url>
+    <loc>https://mohitur.com/use</loc>
+  </url>
+  <url>
+    <loc>https://mohitur.com/about</loc>
+  </url>
+  <url>
+    <loc>https://mohitur.com/blog/jwt-invalidation-without-redis</loc>
+  </url>
+  <url>
+    <loc>https://mohitur.com/blog/multi-layer-rate-limiting-spring-boot</loc>
+  </url>
+  <url>
+    <loc>https://mohitur.com/blog/speech-provider-strategy-router</loc>
+  </url>
+  <url>
+    <loc>https://mohitur.com/blog/webhook-idempotency-subscription-flow</loc>
+  </url>
+  <url>
+    <loc>https://mohitur.com/blog/zero-pii-structured-logging-spring-boot</loc>
+  </url>
+  <url>
+    <loc>https://mohitur.com/blog/cloudflare-anycast-hikaricp-latency-forensics</loc>
+  </url>
+  <url>
+    <loc>https://mohitur.com/blog/solo-devsecops-pipeline-ai-agents</loc>
   </url>
 </urlset>
