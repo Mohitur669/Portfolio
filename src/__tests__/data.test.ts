@@ -29,7 +29,7 @@ describe('Site data integrity', () => {
     }
   });
 
-  it('has /now, /use, skills, and /about content', () => {
+  it('has /now, /uses, skills, and /about content', () => {
     expect(NOW.lastUpdated).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(NOW.items.length).toBeGreaterThan(0);
     expect(USES.length).toBeGreaterThan(0);
