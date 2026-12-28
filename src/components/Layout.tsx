@@ -7,7 +7,7 @@ const NAV_ITEMS = [
   { label: 'home', to: '/' },
   { label: 'projects', to: '/projects' },
   { label: 'blog', to: '/blog' },
-  { label: 'archive', to: '/archive' },
+  { label: 'archive', to: '/archive', desktopOnly: true },
   { label: 'use', to: '/use' },
   { label: 'about', to: '/about' },
 ];
@@ -57,7 +57,9 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                   key={item.to}
                   to={item.to}
                   aria-current={isActive ? 'page' : undefined}
-                  className={isActive ? 'text-ink font-semibold no-underline' : 'text-accent'}
+                  className={`${item.desktopOnly ? 'hidden sm:inline ' : ''}${
+                    isActive ? 'text-ink font-semibold no-underline' : 'text-accent'
+                  }`}
                 >
                   {item.label}
                 </Link>
