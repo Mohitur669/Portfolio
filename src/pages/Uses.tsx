@@ -5,7 +5,7 @@ export const Uses: React.FC = () => {
   return (
     <div className="space-y-6 pt-2">
       <header>
-        <h1 className="text-xl font-semibold">use</h1>
+        <h1 className="text-xl font-semibold">uses</h1>
         <p className="mt-1 text-muted">Languages, frameworks, and tools I work with.</p>
       </header>
 

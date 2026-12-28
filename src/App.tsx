@@ -65,11 +65,11 @@ export function resolveRouteMeta(pathname: string): PageMeta {
       path: '/now',
     };
   }
-  if (pathname === '/use') {
+  if (pathname === '/uses') {
     return {
-      title: 'Use',
+      title: 'Uses',
       description: `Languages, frameworks, and tools used by ${SITE.shortName}.`,
-      path: '/use',
+      path: '/uses',
     };
   }
   if (pathname === '/about') {
@@ -109,7 +109,7 @@ const RouteView: React.FC = () => {
     page = <Archive />;
   } else if (pathname === '/now') {
     page = <Now />;
-  } else if (pathname === '/use') {
+  } else if (pathname === '/uses') {
     page = <Uses />;
   } else if (pathname === '/about') {
     page = <About />;
