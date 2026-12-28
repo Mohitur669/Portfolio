@@ -7,7 +7,7 @@ const NAV_ITEMS = [
   { label: 'home', to: '/' },
   { label: 'projects', to: '/projects' },
   { label: 'blog', to: '/blog' },
-  { label: 'archive', to: '/archive' },
+  { label: 'archive', to: '/archive', desktopOnly: true },
   { label: 'use', to: '/use' },
   { label: 'about', to: '/about' },
 ];
@@ -15,6 +15,25 @@ const NAV_ITEMS = [
 export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { pathname } = useRouter();
   const { resolvedTheme, toggleTheme } = useTheme();
+
+  const handleResumeDownload = async (e: React.MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
+    try {
+      const res = await fetch(SITE.resumeUrl);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const blob = await res.blob();
+      const blobUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = blobUrl;
+      a.download = 'Mohd_Mohitur_Rahaman_Resume.pdf';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(blobUrl);
+    } catch {
+      window.location.assign(SITE.resumeUrl);
+    }
+  };
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -38,7 +57,9 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                   key={item.to}
                   to={item.to}
                   aria-current={isActive ? 'page' : undefined}
-                  className={isActive ? 'text-ink font-semibold no-underline' : 'text-accent'}
+                  className={`${item.desktopOnly ? 'hidden sm:inline ' : ''}${
+                    isActive ? 'text-ink font-semibold no-underline' : 'text-accent'
+                  }`}
                 >
                   {item.label}
                 </Link>
@@ -49,9 +70,8 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
           <div className="flex items-baseline gap-3 shrink-0">
             <a
               href={SITE.resumeUrl}
-              target="_blank"
-              rel="noopener noreferrer"
               download="Mohd_Mohitur_Rahaman_Resume.pdf"
+              onClick={handleResumeDownload}
               className="text-xs font-mono text-accent underline"
             >
               resume

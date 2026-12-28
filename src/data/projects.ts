@@ -29,11 +29,11 @@ export const PROJECTS: ProjectEntry[] = [
   },
   {
     id: 'home-server',
-    name: 'Self-Hosted Home Server',
+    name: 'Self-Hosted Home Server & Homelab',
     summary:
-      'Personal Linux server for running self-hosted services, backups, and container experiments.',
+      'Containerized Linux homelab running 20+ self-hosted services across admin and monitoring (Portainer, AdGuard Home, Beszel, OASM, Code-Server, Heimdall), productivity and automation (Nextcloud, OnlyOffice, Stirling PDF, n8n), media (Jellyfin, Sonarr, Radarr, Prowlarr), and utilities (PostgreSQL, RustDesk).',
     role: 'System administration and container orchestration',
-    stack: ['Linux', 'Docker', 'Coolify'],
+    stack: ['Linux', 'Docker', 'Portainer', 'AdGuard Home', 'Nextcloud', 'n8n', 'Jellyfin', 'PostgreSQL'],
     featured: true,
   },
   {
