@@ -25,6 +25,15 @@
     <loc>https://mohitur.com/colophon</loc>
   </url>
   <url>
+    <loc>https://mohitur.com/blog/automated-vapt-dependency-remediation-pipeline</loc>
+  </url>
+  <url>
+    <loc>https://mohitur.com/blog/ses-billing-circuit-breaker-and-async-alerts</loc>
+  </url>
+  <url>
+    <loc>https://mohitur.com/blog/ios-avfoundation-audio-streaming-storekit2</loc>
+  </url>
+  <url>
     <loc>https://mohitur.com/blog/jwt-invalidation-without-redis</loc>
   </url>
   <url>

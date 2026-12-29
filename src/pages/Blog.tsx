@@ -76,10 +76,10 @@ export const Blog: React.FC = () => {
                 className={
                   page === 1
                     ? 'text-muted opacity-50 cursor-default'
-                    : 'text-accent underline'
+                    : 'text-accent'
                 }
               >
-                ← prev
+                ← <span className={page === 1 ? '' : 'underline'}>prev</span>
               </button>
 
               <div className="flex items-center gap-2">
@@ -107,10 +107,10 @@ export const Blog: React.FC = () => {
                 className={
                   page === totalPages
                     ? 'text-muted opacity-50 cursor-default'
-                    : 'text-accent underline'
+                    : 'text-accent'
                 }
               >
-                next →
+                <span className={page === totalPages ? '' : 'underline'}>next</span> →
               </button>
             </nav>
           )}
