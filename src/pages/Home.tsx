@@ -148,10 +148,7 @@ export const Home: React.FC = () => {
       <hr />
 
       {/* About */}
-      <section aria-labelledby="about-heading">
-        <h2 id="about-heading" className="font-semibold border-b border-border pb-0.5 mb-3">
-          about
-        </h2>
+      <section aria-label="Introduction">
         <p>{SITE.intro}</p>
       </section>
 
