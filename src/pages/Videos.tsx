@@ -17,22 +17,13 @@ export const Videos: React.FC = () => {
         <section aria-label="Video player" className="border-t border-border pt-4 space-y-2">
           <div className="flex items-baseline justify-between gap-4">
             <h2 className="font-semibold text-ink">{activeVideo.title}</h2>
-            <div className="flex items-baseline gap-3 shrink-0 text-xs font-mono">
-              <a
-                href={`https://www.youtube.com/watch?v=${activeVideo.youtubeId}`}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                youtube
-              </a>
-              <button
-                type="button"
-                onClick={() => setActiveVideo(null)}
-                className="text-muted hover:text-ink underline"
-              >
-                close
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => setActiveVideo(null)}
+              className="text-xs font-mono text-muted hover:text-ink underline shrink-0"
+            >
+              close
+            </button>
           </div>
           <div className="relative w-full h-0 pb-[56.25%] overflow-hidden border border-border bg-surface">
             <iframe
