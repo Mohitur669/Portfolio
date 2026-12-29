@@ -9,7 +9,7 @@ export const Archive: React.FC = () => {
     <div className="space-y-6 pt-2">
       <header>
         <h1 className="text-xl font-semibold">archive</h1>
-        <p className="mt-1 text-muted">All posts grouped by year.</p>
+        <p className="mt-1 text-muted">Every post, filed by year.</p>
       </header>
 
       {groups.length === 0 ? (
