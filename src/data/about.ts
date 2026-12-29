@@ -6,5 +6,5 @@ export const ABOUT = {
     'Lately, I have been building deeper into AI and GenAI engineering—working with AWS Bedrock, ElevenLabs, Sarvam AI, and agentic DevOps workflows.',
   ],
   contactNote:
-    'You can reach me by email at contact@mohitur.com, or find my code and writing on GitHub and LinkedIn.',
+    'You can reach me at contact@mohitur.com, or find my code and writing on GitHub and LinkedIn.',
 };
