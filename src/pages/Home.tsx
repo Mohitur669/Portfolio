@@ -41,7 +41,7 @@ const TimelineSection: React.FC<{ id: string; heading: string; entries: Timeline
             />
 
             {/* Column 1: Period */}
-            <div className="text-[14px] font-mono text-muted sm:text-right sm:whitespace-nowrap pt-0.5">
+            <div className="text-[14px] font-mono text-muted sm:text-right sm:whitespace-nowrap pt-0.5 sm:pt-[3px]">
               {entry.period || '\u00A0'}
             </div>
 
@@ -49,10 +49,10 @@ const TimelineSection: React.FC<{ id: string; heading: string; entries: Timeline
             <div className="hidden sm:block relative" aria-hidden="true">
               <span
                 className={`absolute left-1/2 -translate-x-1/2 w-px bg-border ${
-                  isFirst ? 'top-2.5' : 'top-0'
+                  isFirst ? 'top-3' : 'top-0'
                 } ${isLast ? 'bottom-0' : '-bottom-4'}`}
               />
-              <span className="absolute left-1/2 top-1.5 -translate-x-1/2 w-2 h-2 rounded-full bg-muted ring-2 ring-bg" />
+              <span className="absolute left-1/2 top-2 -translate-x-1/2 w-2 h-2 rounded-full bg-muted ring-2 ring-bg" />
             </div>
 
             {/* Column 3: Content */}
@@ -178,17 +178,17 @@ export const Home: React.FC = () => {
                   className="sm:hidden absolute left-[3.5px] top-1.5 w-2 h-2 rounded-full bg-muted ring-2 ring-bg"
                 />
 
-                <div className="text-[14px] font-mono text-muted sm:text-right pt-0.5 break-words">
+                <div className="text-[14px] font-mono text-muted sm:text-right pt-0.5 sm:pt-[3px] break-words">
                   {group.label}
                 </div>
 
                 <div className="hidden sm:block relative" aria-hidden="true">
                   <span
                     className={`absolute left-1/2 -translate-x-1/2 w-px bg-border ${
-                      isFirst ? 'top-2.5' : 'top-0'
+                      isFirst ? 'top-3' : 'top-0'
                     } ${isLast ? 'bottom-0' : '-bottom-3'}`}
                   />
-                  <span className="absolute left-1/2 top-1.5 -translate-x-1/2 w-2 h-2 rounded-full bg-muted ring-2 ring-bg" />
+                  <span className="absolute left-1/2 top-2 -translate-x-1/2 w-2 h-2 rounded-full bg-muted ring-2 ring-bg" />
                 </div>
 
                 <div className="min-w-0 text-ink">{group.items.join(', ')}</div>
