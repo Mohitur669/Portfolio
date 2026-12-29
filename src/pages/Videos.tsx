@@ -10,29 +10,38 @@ export const Videos: React.FC = () => {
     <div className="space-y-6 pt-2">
       <header>
         <h1 className="text-xl font-semibold">videos</h1>
-        <p className="mt-1 text-muted">Talks, walkthroughs, and technical videos.</p>
+        <p className="mt-1 text-muted">Talks and engineering breakdowns worth watching.</p>
       </header>
 
       {activeVideo && (
         <section aria-label="Video player" className="border-t border-border pt-4 space-y-2">
           <div className="flex items-baseline justify-between gap-4">
             <h2 className="font-semibold text-ink">{activeVideo.title}</h2>
-            <button
-              type="button"
-              onClick={() => setActiveVideo(null)}
-              className="text-xs font-mono text-muted hover:text-ink underline shrink-0"
-            >
-              close
-            </button>
+            <div className="flex items-baseline gap-3 shrink-0 text-xs font-mono">
+              <a
+                href={`https://www.youtube.com/watch?v=${activeVideo.youtubeId}`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                youtube
+              </a>
+              <button
+                type="button"
+                onClick={() => setActiveVideo(null)}
+                className="text-muted hover:text-ink underline"
+              >
+                close
+              </button>
+            </div>
           </div>
-          <div className="aspect-video w-full border border-border bg-surface">
+          <div className="relative w-full h-0 pb-[56.25%] overflow-hidden border border-border bg-surface">
             <iframe
               src={`https://www.youtube.com/embed/${activeVideo.youtubeId}?autoplay=1`}
               title={activeVideo.title}
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
               referrerPolicy="strict-origin-when-cross-origin"
               allowFullScreen
-              className="w-full h-full border-0"
+              className="absolute top-0 left-0 w-full h-full border-0"
             />
           </div>
         </section>
