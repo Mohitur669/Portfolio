@@ -39,9 +39,7 @@
       (function () {
         try {
           var stored = localStorage.getItem('mohitur-theme');
-          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-          var isDark = stored === 'dark' || (stored !== 'light' && prefersDark);
-          if (isDark) document.documentElement.classList.add('dark');
+          if (stored === 'dark') document.documentElement.classList.add('dark');
         } catch (e) {}
       })();
     </script>

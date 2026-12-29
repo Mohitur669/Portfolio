@@ -29,7 +29,7 @@ export interface TimelineEntry {
   organization: string;
   url?: string;
   logo?: string;
-  summary: string;
+  summary?: string;
   highlights?: string[];
 }
 

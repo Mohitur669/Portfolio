@@ -19,8 +19,8 @@ function getSystemTheme(): 'dark' | 'light' {
 }
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  // Start with 'light' to match SSR markup; client effect syncs stored/system preference.
-  const [theme, setThemeState] = useState<Theme>('system');
+  // Start with 'light' to match SSR markup; client effect syncs stored preference.
+  const [theme, setThemeState] = useState<Theme>('light');
   const [resolvedTheme, setResolvedTheme] = useState<'dark' | 'light'>('light');
   const [hydrated, setHydrated] = useState(false);
 

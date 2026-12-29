@@ -84,7 +84,7 @@ const TimelineSection: React.FC<{ id: string; heading: string; entries: Timeline
                   <span className="text-muted">{entry.organization}</span>
                 )}
               </div>
-              <p className="mt-1 text-muted">{entry.summary}</p>
+              {entry.summary && <p className="mt-1 text-muted">{entry.summary}</p>}
               {entry.highlights && entry.highlights.length > 0 && (
                 <ul className="mt-1.5 list-disc pl-4 space-y-1 text-muted">
                   {entry.highlights.map((item, hIdx) => (
