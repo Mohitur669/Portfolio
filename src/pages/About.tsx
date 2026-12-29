@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ABOUT } from '../data/about';
 import { SITE } from '../data/site';
 import { Link } from '../lib/router';
+import { SocialIcon } from '../components/Icons';
 
 export const About: React.FC = () => {
   const [visitorIp, setVisitorIp] = useState<string | null>(null);
@@ -51,19 +52,21 @@ export const About: React.FC = () => {
           contact
         </h2>
         <p className="text-muted">{ABOUT.contactNote}</p>
-        <ul className="flex flex-wrap gap-x-4 gap-y-1">
+        <div className="flex flex-wrap items-center gap-3.5 pt-1">
           {SITE.socials.map((s) => (
-            <li key={s.label}>
-              <a
-                href={s.href}
-                target={s.href.startsWith('http') ? '_blank' : undefined}
-                rel={s.href.startsWith('http') ? 'noopener noreferrer' : undefined}
-              >
-                {s.label}
-              </a>
-            </li>
+            <a
+              key={s.label}
+              href={s.href}
+              aria-label={s.label}
+              title={s.label}
+              target={s.href.startsWith('http') ? '_blank' : undefined}
+              rel={s.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+              className="inline-flex items-center justify-center text-ink hover:text-accent no-underline"
+            >
+              <SocialIcon name={s.icon} className="w-5 h-5" />
+            </a>
           ))}
-        </ul>
+        </div>
       </section>
     </div>
   );

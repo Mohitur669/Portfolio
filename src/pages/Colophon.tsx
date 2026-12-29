@@ -21,16 +21,7 @@ export const Colophon: React.FC = () => {
           browser.
         </p>
         <p>
-          Typography uses the system UI and monospace font stacks. The layout and restraint are
-          inspired by{' '}
-          <a href="https://karpathy.ai" target="_blank" rel="noopener noreferrer">
-            karpathy.ai
-          </a>{' '}
-          and{' '}
-          <a href="https://isak.me" target="_blank" rel="noopener noreferrer">
-            isak.me
-          </a>
-          .
+          Typography uses the system UI and monospace font stacks.
         </p>
         <p>
           <Link to="/about">← back to about</Link>
