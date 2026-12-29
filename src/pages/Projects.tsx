@@ -6,7 +6,7 @@ export const Projects: React.FC = () => {
     <div className="space-y-6 pt-2">
       <header>
         <h1 className="text-xl font-semibold">projects</h1>
-        <p className="mt-1 text-muted">Selected software, systems, and experiments.</p>
+        <p className="mt-1 text-muted">Production services, tools, and self-hosted experiments.</p>
       </header>
 
       <ul className="space-y-5 border-t border-border pt-4">

@@ -30,6 +30,7 @@ export interface TimelineEntry {
   url?: string;
   logo?: string;
   summary: string;
+  highlights?: string[];
 }
 
 export interface ProjectEntry {
@@ -65,6 +66,14 @@ export interface UsesCategory {
 export interface SkillGroup {
   label: string;
   items: string[];
+}
+
+export interface VideoEntry {
+  id: string;
+  title: string;
+  date?: string;
+  youtubeId: string;
+  summary?: string;
 }
 
 export interface BlogFrontmatter {

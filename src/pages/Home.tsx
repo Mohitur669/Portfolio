@@ -26,7 +26,7 @@ const TimelineSection: React.FC<{ id: string; heading: string; entries: Timeline
         return (
           <li
             key={entry.id}
-            className="relative pl-6 sm:pl-0 grid grid-cols-1 sm:grid-cols-[11.75rem_1.5rem_1fr] gap-0.5 sm:gap-x-2"
+            className="relative pl-6 sm:pl-0 grid grid-cols-1 sm:grid-cols-[8.5rem_1.5rem_1fr] gap-0.5 sm:gap-x-2"
           >
             {/* Mobile vertical line + dot */}
             <span
@@ -85,6 +85,13 @@ const TimelineSection: React.FC<{ id: string; heading: string; entries: Timeline
                 )}
               </div>
               <p className="mt-1 text-muted">{entry.summary}</p>
+              {entry.highlights && entry.highlights.length > 0 && (
+                <ul className="mt-1.5 list-disc pl-4 space-y-1 text-muted">
+                  {entry.highlights.map((item, hIdx) => (
+                    <li key={hIdx}>{item}</li>
+                  ))}
+                </ul>
+              )}
             </div>
           </li>
         );
@@ -140,8 +147,11 @@ export const Home: React.FC = () => {
 
       <hr />
 
-      {/* Intro */}
-      <section aria-label="Introduction">
+      {/* About */}
+      <section aria-labelledby="about-heading">
+        <h2 id="about-heading" className="font-semibold border-b border-border pb-0.5 mb-3">
+          about
+        </h2>
         <p>{SITE.intro}</p>
       </section>
 
@@ -158,7 +168,7 @@ export const Home: React.FC = () => {
             return (
               <li
                 key={group.label}
-                className="relative pl-6 sm:pl-0 grid grid-cols-1 sm:grid-cols-[11.75rem_1.5rem_1fr] gap-0.5 sm:gap-x-2"
+                className="relative pl-6 sm:pl-0 grid grid-cols-1 sm:grid-cols-[8.5rem_1.5rem_1fr] gap-0.5 sm:gap-x-2"
               >
                 <span
                   aria-hidden="true"
@@ -171,7 +181,7 @@ export const Home: React.FC = () => {
                   className="sm:hidden absolute left-[3.5px] top-1.5 w-2 h-2 rounded-full bg-muted ring-2 ring-bg"
                 />
 
-                <div className="text-[14px] font-mono text-muted sm:text-right sm:whitespace-nowrap pt-0.5">
+                <div className="text-[14px] font-mono text-muted sm:text-right pt-0.5 break-words">
                   {group.label}
                 </div>
 

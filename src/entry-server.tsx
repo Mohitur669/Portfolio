@@ -7,7 +7,7 @@ import { getAllPosts } from './lib/posts';
 import { SITE } from './data/site';
 
 export function getStaticRoutes(): string[] {
-  const staticPages = ['/', '/projects', '/blog', '/archive', '/now', '/uses', '/about'];
+  const staticPages = ['/', '/projects', '/blog', '/videos', '/archive', '/now', '/uses', '/about'];
   const postRoutes = getAllPosts({ includeDrafts: false }).map((p) => `/blog/${p.slug}`);
   return [...staticPages, ...postRoutes, '/404'];
 }
