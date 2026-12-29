@@ -9,7 +9,7 @@ const NAV_ITEMS = [
   { label: 'blog', to: '/blog' },
   { label: 'archive', to: '/archive', desktopOnly: true },
   { label: 'uses', to: '/uses' },
-  { label: 'about', to: '/about' },
+  // { label: 'about', to: '/about' },
 ];
 
 export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {

@@ -6,7 +6,7 @@ export const SKILLS: SkillGroup[] = [
     items: ['Java', 'SQL (PostgreSQL)', 'Data Structures & Algorithms', 'Object-Oriented Programming (OOP)'],
   },
   {
-    label: 'Frameworks/Backend',
+    label: 'Frameworks/\u200BBackend',
     items: ['Spring Boot 3', 'Spring MVC', 'Spring Security', 'Hibernate ORM', 'Microservices Architecture'],
   },
   {
@@ -31,7 +31,7 @@ export const SKILLS: SkillGroup[] = [
     items: ['AWS Bedrock', 'LLM API integration (ElevenLabs, Sarvam AI)'],
   },
   {
-    label: 'Security/Observability',
+    label: 'Security/\u200BObservability',
     items: ['SonarQube', 'CodeQL', 'CodeScene', 'OASM', 'Sentry', 'New Relic'],
   },
   {

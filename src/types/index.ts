@@ -30,6 +30,7 @@ export interface TimelineEntry {
   url?: string;
   logo?: string;
   summary: string;
+  highlights?: string[];
 }
 
 export interface ProjectEntry {

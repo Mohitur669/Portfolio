@@ -9,7 +9,13 @@ export const TIMELINE: TimelineEntry[] = [
     organization: 'Tata Consultancy Services',
     url: 'https://www.tcs.com/',
     summary:
-      'Building Java / Spring Boot microservices, Angular integrations, and database-agnostic BFSI Health Insurance modules across BaNCS projects (SBIG, FGI, PHI). Led a 10-engineer cross-functional team on PHI go-live and Indian market launch.',
+      'BFSI (Health Insurance) — Java, Spring Boot, Angular, and microservices delivery across BaNCS client engagements (Kolkata, India).',
+    highlights: [
+      'Architected and deployed a database-agnostic Health Insurance module reused across BaNCS projects, reducing new-module setup time by 90% for BFSI clients.',
+      'Built and refactored RESTful APIs and legacy Java services with query, caching, and Spring Boot/Angular optimizations (+25% processing speed, -30% API latency, -15% memory).',
+      'Delivered legacy-to-microservices migrations for SBIG, FGI, and PHI (+40% uptime), and led a 10-engineer cross-functional team on PHI go-live, Reinsurance module delivery, and Indian market launch (15% ahead of schedule, 99% client satisfaction, 100% SLA compliance).',
+      'Awarded for contribution to the internal API Automation suite at TCS, adopted as a standard tool for QA teams.',
+    ],
   },
   {
     id: 'kiit-mca',

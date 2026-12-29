@@ -6,7 +6,7 @@ export const SITE: SiteConfig = {
   tagline: 'Backend & Cloud Systems Engineer',
   subTagline: 'Java, Spring Boot, AWS, GenAI',
   intro:
-    'Backend developer at Tata Consultancy Services with 2.7+ years in BFSI (Health Insurance), building RESTful APIs and microservices with Java, Spring Boot, Angular, and AWS, while integrating GenAI and speech platforms.',
+    'Backend Developer at Tata Consultancy Services with 2.7+ years in BFSI (Health Insurance), building RESTful APIs and microservices with Java, Spring Boot, Angular, and AWS, while integrating GenAI and speech platforms.',
   location: 'Kolkata, West Bengal, India',
   email: 'contact@mohitur.com',
   resumeUrl: 'https://cdn-public-document.mohitur.com/resume/Mohd_Mohitur_Rahaman_Resume.pdf',
