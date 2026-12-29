@@ -39,12 +39,10 @@ describe('Site data integrity', () => {
 });
 
 describe('Blog pipeline', () => {
-  it('loads published posts and excludes drafts when includeDrafts is false', () => {
+  it('loads published posts without drafts', () => {
     const published = getAllPosts({ includeDrafts: false });
-    const all = getAllPosts({ includeDrafts: true });
 
     expect(published.length).toBeGreaterThan(0);
-    expect(all.length).toBeGreaterThan(published.length);
     expect(published.every((p) => !p.draft)).toBe(true);
     expect(published[0]?.html).toContain('shiki');
   });

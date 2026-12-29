@@ -21,7 +21,7 @@ draft: false
 During a comprehensive performance audit of SpeakIT (`PERF-REP-2026-10-17-01`), we discovered a baffling discrepancy between our local development benchmarks and production reality:
 
 - On a developer laptop, calling `/api/system-parameters/cached/SYSTEM_STATUS` completed in **under 8 milliseconds**.
-- Over the public production domain (`https://speakit-prod-api.mohitur.com`), the identical endpoint exhibited a median response time of **664 milliseconds**, with 95th percentile (p95) spikes exceeding **1,120 milliseconds**.
+- Over the public production domain (`https://prod-api.example.com`), the identical endpoint exhibited a median response time of **664 milliseconds**, with 95th percentile (p95) spikes exceeding **1,120 milliseconds**.
 
 For an application that promises sub-second audio synthesis delivery, spending 700ms just negotiating an HTTP handshake and fetching a system status parameter is unacceptable.
 
@@ -48,11 +48,11 @@ The application was not slow; **the network negotiation and routing architecture
 
 ## Root Cause 1: Cross-Continental Cloudflare Anycast Misrouting
 
-When we probed our edge route using `curl https://speakit.mohitur.com/cdn-cgi/trace`, we uncovered an edge anomaly:
+When we probed our edge route using `curl https://example.com/cdn-cgi/trace`, we uncovered an edge anomaly:
 
 ```text
 fl=15f102
-h=speakit.mohitur.com
+h=example.com
 ip=2401:4900:...
 ts=172916...
 visit_scheme=https
@@ -89,8 +89,8 @@ In our Angular frontend, we configured the Angular `HttpClient` to use persisten
 
 ```html
 <!-- index.html -->
-<link rel="preconnect" href="https://speakit-prod-api.mohitur.com" crossorigin />
-<link rel="dns-prefetch" href="https://speakit-prod-api.mohitur.com" />
+<link rel="preconnect" href="https://prod-api.example.com" crossorigin />
+<link rel="dns-prefetch" href="https://prod-api.example.com" />
 ```
 
 For server-to-server HTTP clients (calling AWS Polly and ElevenLabs), we tuned the connection pool in `OkHttpClient` to maintain keep-alive pools of 32 idle connections with a 5-minute keep-alive duration:

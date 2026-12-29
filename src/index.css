@@ -143,3 +143,24 @@
 .prose .shiki span {
   background-color: transparent !important;
 }
+
+.prose table {
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.prose th,
+.prose td {
+  border: 1px solid var(--color-border);
+  padding: 0.45rem 0.7rem;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.prose th {
+  background-color: var(--color-surface);
+  font-weight: 600;
+}

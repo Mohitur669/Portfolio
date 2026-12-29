@@ -60,7 +60,6 @@ export const TIMELINE: TimelineEntry[] = [
     title: 'Claude Certified Developer - Foundations',
     organization: 'Anthropic',
     url: 'https://www.credly.com/badges/6e349852-aa8f-47ee-9297-f4053d8fbd32/linked_in_profile',
-    summary: 'Issued November 2026 · Expires November 2027.',
   },
   {
     id: 'udemy-spring-ai',
@@ -69,7 +68,6 @@ export const TIMELINE: TimelineEntry[] = [
     title: 'Master Generative AI with Java and Spring Boot | Spring AI',
     organization: 'Udemy',
     url: 'https://www.udemy.com/certificate/UC-0071416c-64c3-46d4-8d40-1d126452c573/',
-    summary: 'Credential ID: UC-0071416c-64c3-46d4-8d40-1d126452c573.',
   },
   {
     id: 'google-data-analytics',
@@ -78,6 +76,5 @@ export const TIMELINE: TimelineEntry[] = [
     title: 'Google Data Analytics Professional Certificate',
     organization: 'Google Career Certificates',
     url: 'https://www.coursera.org/account/accomplishments/specialization/certificate/RZP25X8BWEV8',
-    summary: 'Data analysis, SQL, R / Python, spreadsheets, and data modeling.',
   },
 ];

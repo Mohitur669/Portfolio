@@ -13,8 +13,9 @@ import { BlogPost } from './pages/BlogPost';
 import { Archive } from './pages/Archive';
 import { Now } from './pages/Now';
 import { Uses } from './pages/Uses';
-import { Videos } from './pages/Videos';
+// import { Videos } from './pages/Videos';
 import { About } from './pages/About';
+import { Colophon } from './pages/Colophon';
 import { NotFound } from './pages/NotFound';
 
 export function resolveRouteMeta(pathname: string): PageMeta {
@@ -73,19 +74,26 @@ export function resolveRouteMeta(pathname: string): PageMeta {
       path: '/uses',
     };
   }
-  if (pathname === '/videos') {
-    return {
-      title: 'Videos',
-      description: `Talks and technical videos by ${SITE.name}.`,
-      path: '/videos',
-    };
-  }
+  // if (pathname === '/videos') {
+  //   return {
+  //     title: 'Videos',
+  //     description: `Talks and technical videos by ${SITE.name}.`,
+  //     path: '/videos',
+  //   };
+  // }
   if (pathname === '/about') {
     return {
       title: 'About',
       description: `About ${SITE.name} and how to get in touch.`,
       path: '/about',
       type: 'profile',
+    };
+  }
+  if (pathname === '/colophon') {
+    return {
+      title: 'Colophon',
+      description: `How ${SITE.shortName}'s personal website is built.`,
+      path: '/colophon',
     };
   }
   return {
@@ -119,10 +127,12 @@ const RouteView: React.FC = () => {
     page = <Now />;
   } else if (pathname === '/uses') {
     page = <Uses />;
-  } else if (pathname === '/videos') {
-    page = <Videos />;
+  // } else if (pathname === '/videos') {
+  //   page = <Videos />;
   } else if (pathname === '/about') {
     page = <About />;
+  } else if (pathname === '/colophon') {
+    page = <Colophon />;
   } else {
     page = <NotFound />;
   }

@@ -10,9 +10,6 @@
     <loc>https://mohitur.com/blog</loc>
   </url>
   <url>
-    <loc>https://mohitur.com/videos</loc>
-  </url>
-  <url>
     <loc>https://mohitur.com/archive</loc>
   </url>
   <url>
@@ -23,6 +20,18 @@
   </url>
   <url>
     <loc>https://mohitur.com/about</loc>
+  </url>
+  <url>
+    <loc>https://mohitur.com/colophon</loc>
+  </url>
+  <url>
+    <loc>https://mohitur.com/blog/automated-vapt-dependency-remediation-pipeline</loc>
+  </url>
+  <url>
+    <loc>https://mohitur.com/blog/ses-billing-circuit-breaker-and-async-alerts</loc>
+  </url>
+  <url>
+    <loc>https://mohitur.com/blog/ios-avfoundation-audio-streaming-storekit2</loc>
   </url>
   <url>
     <loc>https://mohitur.com/blog/jwt-invalidation-without-redis</loc>
@@ -44,5 +53,35 @@
   </url>
   <url>
     <loc>https://mohitur.com/blog/solo-devsecops-pipeline-ai-agents</loc>
+  </url>
+  <url>
+    <loc>https://mohitur.com/blog/97-of-organizations-faced-mobile-malware-attack-in-2020-checkpoint-report</loc>
+  </url>
+  <url>
+    <loc>https://mohitur.com/blog/security-flaw-in-apples-airdrop-can-leak-your-personal-info-to-a-stranger</loc>
+  </url>
+  <url>
+    <loc>https://mohitur.com/blog/nitroransomware-demands-discord-gift-codes</loc>
+  </url>
+  <url>
+    <loc>https://mohitur.com/blog/5-steps-to-protect-yourself-online-from-hackers</loc>
+  </url>
+  <url>
+    <loc>https://mohitur.com/blog/indian-startup-community-prefers-whatsapp-over-slack-and-telegram</loc>
+  </url>
+  <url>
+    <loc>https://mohitur.com/blog/developer-successfully-boots-ubuntu-on-an-iphone-7</loc>
+  </url>
+  <url>
+    <loc>https://mohitur.com/blog/hacking-passwords-and-webcams-more-with-google-dorks</loc>
+  </url>
+  <url>
+    <loc>https://mohitur.com/blog/hackthebox-invite-challenge-very-easy</loc>
+  </url>
+  <url>
+    <loc>https://mohitur.com/blog/data-access-limitation-of-chrome-extensions-starting-2021</loc>
+  </url>
+  <url>
+    <loc>https://mohitur.com/blog/learn-how-hyper-text-transfer-protocol-works</loc>
   </url>
 </urlset>
