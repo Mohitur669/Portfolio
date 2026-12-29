@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { VIDEOS } from '../data/videos';
+import { SITE } from '../data/site';
 import { formatPostDate } from '../lib/posts';
 import type { VideoEntry } from '../types';
 
@@ -66,13 +67,15 @@ export const Videos: React.FC = () => {
                   <div className="mt-1.5 flex-1 text-xs sm:text-sm font-medium text-ink group-hover:text-accent leading-snug line-clamp-2">
                     {video.title}
                   </div>
-                  {(video.summary || video.date) && (
-                    <div className="mt-1 text-xs text-muted">
-                      {video.summary}
-                      {video.summary && video.date ? ' · ' : ''}
-                      {video.date && <time dateTime={video.date}>{formatPostDate(video.date)}</time>}
-                    </div>
-                  )}
+                  <div className="mt-1 text-xs text-muted">
+                    {SITE.shortName}
+                    {video.date && (
+                      <>
+                        {' · '}
+                        <time dateTime={video.date}>{formatPostDate(video.date)}</time>
+                      </>
+                    )}
+                  </div>
                 </button>
               </li>
             );
