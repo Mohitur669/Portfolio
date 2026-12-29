@@ -10,7 +10,7 @@ export const Blog: React.FC = () => {
       <header>
         <h1 className="text-xl font-semibold">blog</h1>
         <p className="mt-1 text-muted">
-          Deep dives into latency, security, and backend architecture.{' '}
+          Deep dives into the Tech.{' '}
           <Link to="/archive">view archive</Link>.
         </p>
       </header>
