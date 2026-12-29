@@ -32,12 +32,12 @@ const TimelineSection: React.FC<{ id: string; heading: string; entries: Timeline
             <span
               aria-hidden="true"
               className={`sm:hidden absolute left-[7px] w-px bg-border ${
-                isFirst ? 'top-2' : 'top-0'
+                isFirst ? 'top-3' : 'top-0'
               } ${isLast ? 'bottom-0' : '-bottom-4'}`}
             />
             <span
               aria-hidden="true"
-              className="sm:hidden absolute left-[3.5px] top-1.5 w-2 h-2 rounded-full bg-muted ring-2 ring-bg"
+              className="sm:hidden absolute left-[3.5px] top-2 w-2 h-2 rounded-full bg-muted ring-2 ring-bg"
             />
 
             {/* Column 1: Period */}
@@ -170,12 +170,12 @@ export const Home: React.FC = () => {
                 <span
                   aria-hidden="true"
                   className={`sm:hidden absolute left-[7px] w-px bg-border ${
-                    isFirst ? 'top-2' : 'top-0'
+                    isFirst ? 'top-3' : 'top-0'
                   } ${isLast ? 'bottom-0' : '-bottom-3'}`}
                 />
                 <span
                   aria-hidden="true"
-                  className="sm:hidden absolute left-[3.5px] top-1.5 w-2 h-2 rounded-full bg-muted ring-2 ring-bg"
+                  className="sm:hidden absolute left-[3.5px] top-2 w-2 h-2 rounded-full bg-muted ring-2 ring-bg"
                 />
 
                 <div className="text-[14px] font-mono text-muted sm:text-right pt-0.5 sm:pt-[3px] break-words">
