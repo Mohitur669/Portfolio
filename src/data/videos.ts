@@ -1,11 +1,16 @@
 import type { VideoEntry } from '../types';
 
-// Add YouTube videos here when ready:
-// {
-//   id: 'my-video',
-//   title: 'Video Title',
-//   date: '2026-12-29',
-//   youtubeId: 'YOUTUBE_VIDEO_ID',
-//   summary: 'Short description.',
-// },
-export const VIDEOS: VideoEntry[] = [];
+export const VIDEOS: VideoEntry[] = [
+  {
+    id: 'totp-explained',
+    title: 'How Your Authenticator App Works Without Internet | TOTP Explained',
+    youtubeId: 'fzjsNJoy5dY',
+    summary: 'Piyush Garg',
+  },
+  {
+    id: 'moving-away-from-github',
+    title: "Smart Engineers Are Moving Away From Github, Here's Why...",
+    youtubeId: 'pAQqkI0xMu4',
+    summary: 'Mischa van den Burg',
+  },
+];

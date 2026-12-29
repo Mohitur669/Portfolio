@@ -1,8 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { VIDEOS } from '../data/videos';
 import { formatPostDate } from '../lib/posts';
+import type { VideoEntry } from '../types';
 
 export const Videos: React.FC = () => {
+  const [activeVideo, setActiveVideo] = useState<VideoEntry | null>(null);
+
   return (
     <div className="space-y-6 pt-2">
       <header>
@@ -10,31 +13,70 @@ export const Videos: React.FC = () => {
         <p className="mt-1 text-muted">Talks, walkthroughs, and technical videos.</p>
       </header>
 
+      {activeVideo && (
+        <section aria-label="Video player" className="border-t border-border pt-4 space-y-2">
+          <div className="flex items-baseline justify-between gap-4">
+            <h2 className="font-semibold text-ink">{activeVideo.title}</h2>
+            <button
+              type="button"
+              onClick={() => setActiveVideo(null)}
+              className="text-xs font-mono text-muted hover:text-ink underline shrink-0"
+            >
+              close
+            </button>
+          </div>
+          <div className="aspect-video w-full border border-border bg-surface">
+            <iframe
+              src={`https://www.youtube.com/embed/${activeVideo.youtubeId}?autoplay=1`}
+              title={activeVideo.title}
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerPolicy="strict-origin-when-cross-origin"
+              allowFullScreen
+              className="w-full h-full border-0"
+            />
+          </div>
+        </section>
+      )}
+
       {VIDEOS.length === 0 ? (
         <p className="text-muted border-t border-border pt-4">No videos published yet.</p>
       ) : (
-        <ul className="space-y-8 border-t border-border pt-4">
-          {VIDEOS.map((video) => (
-            <li key={video.id} className="space-y-2">
-              <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-0.5 sm:gap-4">
-                <h2 className="font-semibold text-ink">{video.title}</h2>
-                <time dateTime={video.date} className="text-xs text-muted shrink-0">
-                  {formatPostDate(video.date)}
-                </time>
-              </div>
-              {video.summary && <p className="text-muted">{video.summary}</p>}
-              <div className="aspect-video w-full border border-border bg-surface">
-                <iframe
-                  src={`https://www.youtube-nocookie.com/embed/${video.youtubeId}`}
-                  title={video.title}
-                  loading="lazy"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                  className="w-full h-full border-0"
-                />
-              </div>
-            </li>
-          ))}
+        <ul className="grid grid-cols-2 sm:grid-cols-4 gap-4 border-t border-border pt-4">
+          {VIDEOS.map((video) => {
+            const isSelected = activeVideo?.id === video.id;
+            return (
+              <li key={video.id} className="min-w-0 flex">
+                <button
+                  type="button"
+                  onClick={() => setActiveVideo(video)}
+                  className="flex flex-col h-full w-full text-left group"
+                >
+                  <div
+                    className={`relative aspect-video w-full overflow-hidden border bg-surface shrink-0 ${
+                      isSelected ? 'border-accent' : 'border-border'
+                    }`}
+                  >
+                    <img
+                      src={`https://i.ytimg.com/vi/${video.youtubeId}/mqdefault.jpg`}
+                      alt={video.title}
+                      loading="lazy"
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <div className="mt-1.5 flex-1 text-xs sm:text-sm font-medium text-ink group-hover:text-accent leading-snug line-clamp-2">
+                    {video.title}
+                  </div>
+                  {(video.summary || video.date) && (
+                    <div className="mt-1 text-xs text-muted">
+                      {video.summary}
+                      {video.summary && video.date ? ' · ' : ''}
+                      {video.date && <time dateTime={video.date}>{formatPostDate(video.date)}</time>}
+                    </div>
+                  )}
+                </button>
+              </li>
+            );
+          })}
         </ul>
       )}
     </div>

@@ -71,7 +71,7 @@ export interface SkillGroup {
 export interface VideoEntry {
   id: string;
   title: string;
-  date: string;
+  date?: string;
   youtubeId: string;
   summary?: string;
 }
