@@ -68,6 +68,14 @@ export interface SkillGroup {
   items: string[];
 }
 
+export interface VideoEntry {
+  id: string;
+  title: string;
+  date: string;
+  youtubeId: string;
+  summary?: string;
+}
+
 export interface BlogFrontmatter {
   title: string;
   date: string;

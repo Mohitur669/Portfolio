@@ -7,6 +7,7 @@ const NAV_ITEMS = [
   { label: 'home', to: '/' },
   { label: 'projects', to: '/projects' },
   { label: 'blog', to: '/blog' },
+  { label: 'videos', to: '/videos' },
   { label: 'archive', to: '/archive', desktopOnly: true },
   { label: 'uses', to: '/uses' },
   // { label: 'about', to: '/about' },

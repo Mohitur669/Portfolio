@@ -13,6 +13,7 @@ import { BlogPost } from './pages/BlogPost';
 import { Archive } from './pages/Archive';
 import { Now } from './pages/Now';
 import { Uses } from './pages/Uses';
+import { Videos } from './pages/Videos';
 import { About } from './pages/About';
 import { NotFound } from './pages/NotFound';
 
@@ -72,6 +73,13 @@ export function resolveRouteMeta(pathname: string): PageMeta {
       path: '/uses',
     };
   }
+  if (pathname === '/videos') {
+    return {
+      title: 'Videos',
+      description: `Talks and technical videos by ${SITE.name}.`,
+      path: '/videos',
+    };
+  }
   if (pathname === '/about') {
     return {
       title: 'About',
@@ -111,6 +119,8 @@ const RouteView: React.FC = () => {
     page = <Now />;
   } else if (pathname === '/uses') {
     page = <Uses />;
+  } else if (pathname === '/videos') {
+    page = <Videos />;
   } else if (pathname === '/about') {
     page = <About />;
   } else {
