@@ -16,7 +16,7 @@ summary: >-
 draft: false
 ---
 
-## The Problem and Constraints
+## The Backstory: Why a 8ms Local Endpoint Took 664ms in Production
 
 During a comprehensive performance audit of SpeakIT (`PERF-REP-2026-10-17-01`), we discovered a baffling discrepancy between our local development benchmarks and production reality:
 
@@ -156,3 +156,7 @@ After applying these four interventions:
 ## What We Learned
 
 When an API is slow, the natural instinct is to blame the database or framework. In modern distributed cloud architectures, however, the majority of latency often hides in network negotiations, Anycast geo-routing anomalies, and connection pool starvation. Measure every hop with verifiable statistical tools before refactoring business logic.
+
+## Try It Yourself
+
+Run `curl -sS https://example.com/cdn-cgi/trace` (against any Cloudflare-fronted domain you own) to inspect `colo=` and `loc=`, and compare fresh vs. keep-alive timings with `curl -w "dns:%{time_namelookup} tls:%{time_appconnect} total:%{time_total}\n"`. Next, see how we eliminate per-request DB auth checks in [instant JWT revocation without Redis](/blog/redis-free-jwt-revocation-and-staged-signup) and verify edge rules in [Cloudflare edge security auditing](/blog/cloudflare-edge-security-auditor-scripts).

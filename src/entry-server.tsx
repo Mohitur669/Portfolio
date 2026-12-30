@@ -3,8 +3,16 @@ import { renderToString } from 'react-dom/server';
 import App, { resolveRouteMeta } from './App';
 import { ThemeProvider } from './context/ThemeContext';
 import { renderMetaTags } from './lib/seo';
-import { getAllPosts } from './lib/posts';
+import { getAllPosts, registerSsrPostHtml } from './lib/posts';
 import { SITE } from './data/site';
+
+const ssrContentModules = import.meta.glob<{
+  frontmatter: import('./types').BlogFrontmatter;
+  html: string;
+  readingTime: string;
+}>('./content/blog/*.md', { eager: true });
+
+registerSsrPostHtml(ssrContentModules);
 
 export function getStaticRoutes(): string[] {
   // '/videos' hidden until multiple videos are ready

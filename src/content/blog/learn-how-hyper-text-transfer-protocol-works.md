@@ -10,32 +10,50 @@ summary: >-
 draft: false
 ---
 
-Every time you open a website in a browser, your **client** communicates with a **web server** using **HTTP (Hypertext Transfer Protocol)**. Understanding how URLs, requests, and responses work is foundational for web development and security.
+## The Backstory: Why Knowing What Happens Behind a URL Changes How You Debug
 
-## Anatomy of a URL
+When I first started learning web development and security in 2020, typing a URL into Chrome felt like magic: press Enter and a page appears. The moment you try to debug a failing form submission, a CORS error, or an authentication bug, that abstraction breaks down. Everything on the web—from static HTML to AI audio APIs—comes down to plain **HTTP (Hypertext Transfer Protocol)** messages between a client and a server.
 
-A URL (Uniform Resource Locator) tells the browser which protocol to use, which server to contact, and which resource to request:
+## Why the Obvious Fix Fails
+
+Many beginners assume security rules live in the browser ("my JavaScript disabled the button, so the user can't submit it"). Because HTTP is just text (or framed binary in HTTP/2+) sent over TCP/IP, anyone can bypass browser UI entirely with `curl` or a proxy and craft raw HTTP requests directly against your server.
+
+## Step 1: Break Down the Anatomy of a URL
+
+A URL (Uniform Resource Locator) tells the client which protocol to speak, which host to reach, and which path to request:
 
 ```text
 http://www.demosite.com/members/register.php
 ```
 
-- **`http:`** — The protocol (or `https:` for encrypted communication over TLS/SSL).
-- **`www.demosite.com`** — The domain name (or `localhost:8080` when specifying a custom port).
-- **`/members`** — The directory / route prefix on the server.
-- **`/register.php`** — The specific resource path.
+- **`http:`** — The application protocol (`https:` adds TLS encryption over port **443** instead of plaintext port **80**).
+- **`www.demosite.com`** — The domain name (resolved via DNS to an IP, or `localhost:8080` locally).
+- **`/members`** — The route prefix or directory on the server.
+- **`/register.php`** — The target resource path.
 
-## Request / Response flow and statelessness
+## Step 2: Follow the Request / Response Cycle
 
-HTTP is a text-based **application-layer protocol** built on a request/response cycle:
+HTTP is an **application-layer protocol** built on a simple request/response loop:
 
-1. You enter a URL and the browser constructs an HTTP request containing the method (`GET`, `POST`, `PUT`, `DELETE`, `HEAD`, etc.), target path, and headers.
-2. The request travels over TCP/IP (default port **80** for HTTP, **443** for HTTPS) through any firewalls or Web Application Firewalls (WAFs) to the server.
-3. The server processes the request and returns a status code (such as `200 OK`, `404 Not Found`, or `500 Internal Server Error`) along with HTML, CSS, JavaScript, JSON, or media.
+1. Your browser opens a TCP connection (plus a TLS handshake for `https:`) and sends an HTTP request with a method (`GET`, `POST`, `PUT`, `DELETE`, `HEAD`), path, and headers.
+2. Any intermediate firewall, CDN, or Web Application Firewall (WAF) inspects and forwards the request.
+3. The origin server returns a status code (`200 OK`, `404 Not Found`, `429 Too Many Requests`, `500 Internal Server Error`) plus response headers and a body.
 
-Crucially, **HTTP is stateless**: each request is independent and the server does not automatically remember previous requests unless state is layered on top via cookies, sessions, or tokens.
+## Step 3: Separate Client-Side From Server-Side Responsibility
 
-## Client-side vs. Server-side
+Because **HTTP is stateless**, each request is independent unless state is layered on top using cookies, `Authorization` headers, or signed tokens:
 
-- **Client-side:** Runs inside the user's browser (HTML, CSS, JavaScript, DOM). Because users control their own browser and network traffic, **client-side validation can always be bypassed** by intercepting or tampering with HTTP parameters.
-- **Server-side:** Runs on infrastructure you control—handling authentication, authorization, business logic, database queries, and integrations. All security checks and input validation must be enforced on the server.
+- **Client-side (HTML/CSS/JS):** Runs on hardware the user controls. Treat client checks as UX helpers only—never as security boundaries.
+- **Server-side:** Runs on infrastructure you control. Authentication, authorization, input sanitization, and rate limits must always be enforced here.
+
+## The Twist
+
+HTTP's simplicity is also why network handshakes dominate latency in modern cloud apps: a fresh HTTPS connection pays DNS, TCP, and TLS round-trips before a single byte of JSON moves—something we measured directly years later in [Cloudflare Anycast & TLS latency forensics](/blog/cloudflare-anycast-hikaricp-latency-forensics).
+
+## Payoff
+
+Understanding URLs, statelessness, and client-vs-server trust boundaries gives you the mental model behind every REST API, [JWT auth filter](/blog/redis-free-jwt-revocation-and-staged-signup), and security audit.
+
+## Try It Yourself
+
+Run `curl -I https://example.com` in your terminal to inspect the raw HTTP status line and response headers without a browser rendering anything.

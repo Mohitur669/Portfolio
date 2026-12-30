@@ -7,43 +7,86 @@ tags:
   - AVFoundation
   - Architecture
 summary: >-
-  How SpeakIT's native Swift 6 / SwiftUI client shares a single Spring Boot
-  backend with the web app using Keychain-backed JWTs, AVAudioEngine 60 FPS
-  metering, and StoreKit 2 JWS verification.
+  How SpeakIT's native Swift 6 iOS app avoids UserDefaults token leaks, bypasses edge WAF blocks on AVPlayer audio streams, and reconciles StoreKit 2 purchases with Spring Boot.
 draft: false
 ---
 
-When building SpeakIT, maintaining a native iOS client alongside the web app meant keeping authentication, quota enforcement, audio playback, and billing consistent without duplicating backend logic. The iOS app (`Swift 6` + `SwiftUI`) talks to the exact same Spring Boot REST API while leaning on native Apple frameworks for security, audio, and in-app purchases.
+## The Backstory: Why Mobile Needed More Than a WebView
 
-## State coordination and Keychain security
+Wrapping the Angular web app in a WebView would have been the fastest way to ship an iOS app—and it would have broken the exact experience mobile users expect from a voice product: lock-screen playback, Control Center controls, smooth 60 FPS microphone waveforms, and native Apple Pay / StoreKit 2 subscriptions.
 
-Rather than scattering user session state across views, a single `AppState` coordinates authenticated identity, active subscription tier, live character quota, and network reachability.
+Building a native `Swift 6` + `SwiftUI` companion against our existing Spring Boot REST API solved those UX gaps, but quickly surfaced three platform-specific gotchas:
+1. **Token persistence:** Saving JWTs in `UserDefaults` leaves credentials in unencrypted app preference plists.
+2. **Silent CDN `403`s on `AVPlayer`:** Our Cloudflare WAF rules flagged requests missing a browser-like `User-Agent`, which meant `AVPlayer` silently failed to stream synthesized MP3s from our CDN even though `curl` and Safari worked fine.
+3. **Cross-platform billing:** StoreKit 2 completes purchases on-device via Apple, yet those subscriptions still needed to unlock quotas on our web app through PostgreSQL.
 
-Tokens are never stored in `UserDefaults`. Instead, `KeychainHelper` persists JWT access tokens, refresh tokens, and session identifiers in the hardware-backed iOS Keychain using `kSecAttrAccessibleAfterFirstUnlock`, ensuring background audio or refresh tasks can still read credentials when the device is locked after first unlock.
+## Step 1: Persist JWTs in the iOS Keychain (`KeychainHelper.swift`)
 
-Environment routing in `APIEndpoint` resolves automatically:
+Authentication tokens live exclusively in Apple's encrypted Keychain via `KeychainHelper.swift`. Using `kSecClassGenericPassword` with `kSecAttrAccessibleWhenUnlockedThisDeviceOnly` binds the token to the physical device and keeps it unreadable while the screen is locked—deleting any stale entry first to prevent `errSecDuplicateItem`:
 
-- **iOS Simulator:** Points to `http://localhost:8080` (configurable via `Local.xcconfig` or Xcode Scheme variables).
-- **Physical Devices:** Reads `IOS_API_BASE_URL` from `Config.xcconfig` with an automatic backup URL fallback.
+```swift
+// KeychainHelper.swift
+func saveToken(_ token: String) {
+    guard let data = token.data(using: .utf8) else { return }
 
-## AVFoundation playback and 60 FPS recording
+    let query: [String: Any] = [
+        kSecClass as String: kSecClassGenericPassword,
+        kSecAttrService as String: service,
+        kSecAttrAccount as String: tokenKey,
+        kSecValueData as String: data,
+        kSecAttrAccessible as String: kSecAttrAccessibleWhenUnlockedThisDeviceOnly
+    ]
 
-Audio handling is split into two dedicated subsystems under `AVFoundation`:
+    SecItemDelete(query as CFDictionary)
+    SecItemAdd(query as CFDictionary, nil)
+}
+```
 
-### 1. Background playback (`AudioPlayerManager`)
+## Step 2: Configure `AVAudioSession` and CDN Headers (`AudioPlayerManager.swift`)
 
-- Configures `AVAudioSession` with category `.playback` and mode `.spokenAudio` so synthesized speech continues playing with the screen locked and integrates with the iOS Control Center and Lock Screen Now Playing controls.
-- Streams synthesized audio directly from CDN URLs and supports seek scrubbing, playback speed modulation (`0.75x` to `2.0x`), and automatic audio session ducking when other apps play audio.
+For audio playback, `AudioPlayerManager.swift` activates `AVAudioSession` with `.playback` and `.duckOthers` so synthesized speech continues on the lock screen and briefly lowers background music instead of killing the user's Spotify queue.
 
-### 2. Live capture and metering (`AudioRecordingManager`)
+To satisfy edge WAF rules on HTTP byte-range requests, `AudioPlayerManager.swift` constructs an `AVURLAsset` with an explicit `User-Agent` via `AVURLAssetHTTPHeaderFieldsKey` before creating the `AVPlayerItem`:
 
-- Uses `AVAudioEngine` and `AVAudioInputNode` configured at `16 kHz` or `44.1 kHz` for speech-to-text capture.
-- Computes root-mean-square (RMS) decibel levels from input audio buffers at **60 FPS**, driving a reactive multi-bar SwiftUI waveform (`SpeakITRecordingVisualizer`) directly from live mic amplitude.
+```swift
+// AudioPlayerManager.swift
+let session = AVAudioSession.sharedInstance()
+try session.setCategory(.playback, mode: .default, options: [.duckOthers])
+try session.setActive(true)
 
-## Dual-channel monetization with StoreKit 2
+let headers: [String: String] = [
+    "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko)"
+]
+let asset = AVURLAsset(url: url, options: ["AVURLAssetHTTPHeaderFieldsKey": headers])
+let playerItem = AVPlayerItem(asset: asset)
+player = AVPlayer(playerItem: playerItem)
+```
 
-Supporting both web checkout and native App Store purchases requires a unified entitlement model on the backend:
+On the recording side, `AudioRecordingManager.swift` taps `AVAudioEngine` and `AVAudioInputNode` and computes RMS decibel levels at 60 FPS to drive the SwiftUI waveform visualizer without blocking the main actor.
 
-1. On iOS, `StoreKitService` handles purchases through `Product.purchase()` and listens for `Transaction.updates`.
-2. After a purchase completes, the client sends the signed App Store **JWS receipt** to `/api/v1/payments/apple/verify` for server-side cryptographic validation.
-3. The backend updates the user's `plan_type` in PostgreSQL, immediately unlocking higher-tier voices and quotas across both iOS and web clients.
+## Step 3: Reconcile StoreKit 2 Purchases on Spring Boot (`AppleVerificationRequest.java`)
+
+When a user completes an in-app purchase through `StoreKitService.swift`, the iOS client cannot simply flip a local boolean—subscriptions must sync to PostgreSQL so the user's `PRO` or `PRO_PLUS` quota works on the web app too. The app posts `AppleVerificationRequest` to `/api/v1/payments/apple/verify` on `PaymentController.java`:
+
+```java
+// AppleVerificationRequest.java
+@Data
+public class AppleVerificationRequest {
+    @NotBlank
+    private String transactionId;
+
+    @NotBlank
+    private String productId; // e.g. "com.speakit.pro" or "com.speakit.proplus"
+
+    private BigDecimal amount;
+    private String currency;
+    private String originalTransactionId;
+}
+```
+
+On the backend, `transactionId` serves as an idempotency key so app restarts or network retries never double-credit a subscription, while `originalTransactionId` ties recurring renewals back to the user's `PlanType`.
+
+## Lessons & Trade-offs
+
+- **Native media frameworks pay off:** `AVFoundation` + Keychain + StoreKit 2 deliver lock-screen playback and hardware-backed token storage that a WebView cannot match.
+- **Test edge rules with real device headers:** `AVPlayer` sends its own minimal `CFNetwork` headers by default; always test CDN/WAF rules with actual iOS `AVURLAsset` traffic, not just `curl`.

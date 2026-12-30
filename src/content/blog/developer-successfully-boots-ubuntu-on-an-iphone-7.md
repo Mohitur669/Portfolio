@@ -10,24 +10,32 @@ summary: >-
 draft: false
 ---
 
-Running alternative operating systems on Apple hardware has long interested mobile tinkerers. A developer on Reddit (`newhacker1746`) demonstrated an iPhone 7 booting **Ubuntu**—complete with the **GNOME desktop environment**—building on checkm8-era tooling and [Project Sandcastle](https://github.com/corellium/linux-sandcastle).
+## The Backstory: What Happens When Boot-Chain Locks Are Bypassed on Aging Hardware
 
-## How the boot process worked
+Apple's iPhone hardware ages remarkably well physically, yet once official iOS support ends, millions of working ARM64 devices get sidelined. Back in 2021, a Reddit developer (`newhacker1746`) caught the Linux community's attention by booting full **Ubuntu** with the **GNOME desktop environment** on an iPhone 7—building on checkm8-era tooling and [Project Sandcastle](https://github.com/corellium/linux-sandcastle).
 
-While Project Sandcastle previously demonstrated Android running on iPhones, getting a full GNU/Linux desktop environment up required extra kernel and root-filesystem work:
+## Why the Obvious Fix Fails
 
-- **Custom kernel:** The developer used a custom Linux kernel derived from `linux-sandcastle`.
-- **Network booting (no NAND modification):** Rather than overwriting internal flash storage, the developer [documented a method](https://www.reddit.com/r/linux/comments/kux9xx/success_iphone_7_with_dead_nand_netbooting/) to netboot the Ubuntu root filesystem—even rescuing an iPhone 7 with dead NAND storage without requiring a traditional persistent jailbreak.
+You cannot simply flash a standard ARM64 Ubuntu ISO onto an iPhone's internal storage: Apple's locked bootloader, custom peripheral drivers, and proprietary SoC initialization reject unsigned kernels out of the box—and even if internal NAND flash is dead, traditional installs fail completely.
 
-## Why it matters for aging hardware
+## Step 1: Boot a Custom `linux-sandcastle` Kernel
 
-Released in 2016, the iPhone 7 was one of Apple's highest-volume devices. Projects like this show that capable ARM64 hardware does not have to become e-waste simply because official OS support winds down.
+Building on Project Sandcastle's prior work running Android on iOS devices, the developer compiled a custom Linux kernel from `linux-sandcastle` tailored to the iPhone 7's hardware initialization path.
 
-That said, running GNU/Linux on an iPhone remains firmly in **proof-of-concept** territory:
+## Step 2: Network-Boot the Root Filesystem
 
-- Peripheral drivers (GPU acceleration, cellular modem, audio, power management) are incomplete or missing.
-- Setup requires comfort with DFU mode, bootloaders, and Linux terminal tooling.
+Rather than modifying internal NAND storage, the developer [documented a netboot workflow](https://www.reddit.com/r/linux/comments/kux9xx/success_iphone_7_with_dead_nand_netbooting/) that loaded the Ubuntu root filesystem over the network—even rescuing an iPhone 7 with dead NAND flash without requiring a persistent jailbreak.
 
-Still, as a hardware-hacking milestone, booting a full GNOME desktop on an iPhone 7 proves what is possible once boot-chain restrictions are bypassed.
+## The Twist
+
+While booting GNOME on an iPhone 7 is an impressive hardware-hacking milestone, it remained strictly a **proof of concept**: GPU acceleration, cellular modem, audio, and power management drivers were incomplete or missing, and setup required DFU mode and bootloader comfort.
+
+## Payoff
+
+Experiments like Project Sandcastle prove that once boot-chain restrictions are lifted, capable mobile ARM64 chips can run general-purpose Linux workloads—a reminder of why [native iOS apps](/blog/ios-avfoundation-audio-streaming-storekit2) rely on hardware-backed sandboxing like the iOS Keychain when running on stock iOS.
+
+## Try It Yourself
+
+If you want to explore ARM64 Linux safely without risking a phone, spin up an `aarch64` Ubuntu container locally with Docker (`docker run --rm -it --platform linux/arm64 ubuntu:24.04 bash`).
 
 Sources: [r/linux](https://www.reddit.com/r/linux/comments/kux9xx/success_iphone_7_with_dead_nand_netbooting/) and [XDA-Developers](https://xda-developers.com/).

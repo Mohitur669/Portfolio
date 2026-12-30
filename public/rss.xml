@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Mohd Mohitur Rahaman</title>
+    <link>https://mohitur.com/</link>
+    <description>Backend Developer at Tata Consultancy Services with 2.7+ years in BFSI (Health Insurance), building RESTful APIs and microservices with Java, Spring Boot, Angular, and AWS, while integrating GenAI and speech platforms.</description>
+    <language>en-us</language>
+    <atom:link href="https://mohitur.com/rss.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Automating VAPT, 528-Voice Audits, and Cloudflare Edge Forensics With Python</title>
+      <link>https://mohitur.com/blog/automated-vapt-and-postman-load-testing</link>
+      <guid isPermaLink="true">https://mohitur.com/blog/automated-vapt-and-postman-load-testing</guid>
+      <pubDate>Mon, 28 Dec 2026 00:00:00 GMT</pubDate>
+      <description>How SpeakIt turns Dependabot/CodeQL exports, its Postman collection, and Cloudflare edge logs into self-rolling-back Python automation suites.</description>
+    </item>
+    <item>
+      <title>DPDP Act Permanent Account Deletion: Anonymize Ledgers, Hard-Delete PII, Purge R2 Post-Commit</title>
+      <link>https://mohitur.com/blog/dpdp-account-deletion-and-post-commit-r2-purge</link>
+      <guid isPermaLink="true">https://mohitur.com/blog/dpdp-account-deletion-and-post-commit-r2-purge</guid>
+      <pubDate>Fri, 25 Dec 2026 00:00:00 GMT</pubDate>
+      <description>How SpeakIt implements DPDP Act 2023 and Apple Guideline 5.1.1(v) account deletion—anonymizing financial records, hard-deleting PII, and running 16-way R2 cleanup after DB commit.</description>
+    </item>
+    <item>
+      <title>Proxying Live Microphone WebSockets and Idempotent Payment Webhooks</title>
+      <link>https://mohitur.com/blog/streaming-stt-websocket-proxy-and-webhooks</link>
+      <guid isPermaLink="true">https://mohitur.com/blog/streaming-stt-websocket-proxy-and-webhooks</guid>
+      <pubDate>Tue, 22 Dec 2026 00:00:00 GMT</pubDate>
+      <description>How SpeakIt proxies real-time microphone audio without leaking upstream keys or dropping early frames, and guards Razorpay webhooks with HMAC-before-DB idempotency.</description>
+    </item>
+    <item>
+      <title>Routing Three AI Voice Engines Under Dynamic Plan Gating and Live Flags</title>
+      <link>https://mohitur.com/blog/multi-provider-tts-router-and-live-flags</link>
+      <guid isPermaLink="true">https://mohitur.com/blog/multi-provider-tts-router-and-live-flags</guid>
+      <pubDate>Sat, 19 Dec 2026 00:00:00 GMT</pubDate>
+      <description>How SpeakIt routes AWS Polly, Sarvam AI, and ElevenLabs behind fail-closed entitlements, an atomic write-forward usage ledger, and a zero-redeploy PostgreSQL/Caffeine switch.</description>
+    </item>
+    <item>
+      <title>Composite Rate Limiting With Bucket4j, Caffeine, and Spring AOP</title>
+      <link>https://mohitur.com/blog/composite-rate-limiting-bucket4j-aop</link>
+      <guid isPermaLink="true">https://mohitur.com/blog/composite-rate-limiting-bucket4j-aop</guid>
+      <pubDate>Wed, 16 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Why IP-only rate limits fail against proxy rotation and corporate NATs—and how SpeakIt layers IP, SHA-256 identity, and userId Bucket4j buckets via Spring AOP.</description>
+    </item>
+    <item>
+      <title>Instant JWT Revocation Without Redis (and Staged Signups Before users)</title>
+      <link>https://mohitur.com/blog/redis-free-jwt-revocation-and-staged-signup</link>
+      <guid isPermaLink="true">https://mohitur.com/blog/redis-free-jwt-revocation-and-staged-signup</guid>
+      <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+      <description>How SpeakIt stops username squatting with pending_registrations and revokes JWTs immediately without Redis using session_version, Caffeine, and a stale-cache DB double-check.</description>
+    </item>
+    <item>
+      <title>The Five-Schema Monolith: One Spring Boot App, Three Clients, Zero Microservices</title>
+      <link>https://mohitur.com/blog/speakit-five-schema-monolith</link>
+      <guid isPermaLink="true">https://mohitur.com/blog/speakit-five-schema-monolith</guid>
+      <pubDate>Thu, 10 Dec 2026 00:00:00 GMT</pubDate>
+      <description>How SpeakIt keeps a single Java 25 / Spring Boot 4.1.1 deployable cleanly modularized across five PostgreSQL schemas and three clients using Flyway.</description>
+    </item>
+    <item>
+      <title>Postman-Driven Multithreaded Load Testing and 528-Voice Engine Verification</title>
+      <link>https://mohitur.com/blog/postman-driven-load-tester-and-voice-verification</link>
+      <guid isPermaLink="true">https://mohitur.com/blog/postman-driven-load-tester-and-voice-verification</guid>
+      <pubDate>Thu, 12 Nov 2026 00:00:00 GMT</pubDate>
+      <description>Why unit tests miss HikariCP contention and upstream rate-limit crashes—and how SpeakIT&apos;s scripts/speakit-application/ suite drives concurrent Postman load tests and 528-voice verification.</description>
+    </item>
+    <item>
+      <title>Automating SonarQube Issue Triage: Paginated Exports and Clean Audit Workbooks</title>
+      <link>https://mohitur.com/blog/sonarqube-issues-exporter-automation</link>
+      <guid isPermaLink="true">https://mohitur.com/blog/sonarqube-issues-exporter-automation</guid>
+      <pubDate>Sun, 08 Nov 2026 00:00:00 GMT</pubDate>
+      <description>Why clicking through SonarQube&apos;s web UI slows down release triage—and how scripts/sonarqube/sonar-issues-export.py exports paginated issues with retry backoff into Excel and CSV workbooks.</description>
+    </item>
+    <item>
+      <title>Auditing Cloudflare Edge Security: Anti-Scraping, IP Spoofing, and Log Forensics</title>
+      <link>https://mohitur.com/blog/cloudflare-edge-security-auditor-scripts</link>
+      <guid isPermaLink="true">https://mohitur.com/blog/cloudflare-edge-security-auditor-scripts</guid>
+      <pubDate>Wed, 04 Nov 2026 00:00:00 GMT</pubDate>
+      <description>Why trusting WAF dashboard toggles blindly fails—and how SpeakIT&apos;s scripts/cloudflare-scan/ Python suite verifies anti-scraping, catches IP-header spoofing, and turns edge logs into IP Lists.</description>
+    </item>
+    <item>
+      <title>Automated VAPT &amp; Dependency Remediation: Bridging Dependabot with AI Agents</title>
+      <link>https://mohitur.com/blog/automated-vapt-dependency-remediation-pipeline</link>
+      <guid isPermaLink="true">https://mohitur.com/blog/automated-vapt-dependency-remediation-pipeline</guid>
+      <pubDate>Fri, 30 Oct 2026 00:00:00 GMT</pubDate>
+      <description>Why Dependabot alert fatigue stalls solo teams—and how SpeakIT&apos;s three-phase VAPT pipeline pairs dependabot_report.py, deterministic npm overrides in auto-fix-npm.py, and test-gated Maven upgrades.</description>
+    </item>
+    <item>
+      <title>AWS SES Billing Circuit Breakers and Non-Blocking Async Notifications</title>
+      <link>https://mohitur.com/blog/ses-billing-circuit-breaker-and-async-alerts</link>
+      <guid isPermaLink="true">https://mohitur.com/blog/ses-billing-circuit-breaker-and-async-alerts</guid>
+      <pubDate>Wed, 28 Oct 2026 00:00:00 GMT</pubDate>
+      <description>How an unthrottled email loop can turn transactional OTPs into a surprise cloud bill—and how SpeakIT combines SPF/DKIM/DMARC alignment, an AWS Budgets SES kill-switch, and non-blocking @Async alerts.</description>
+    </item>
+    <item>
+      <title>Building a Native iOS Companion with Swift 6, AVFoundation, and StoreKit 2</title>
+      <link>https://mohitur.com/blog/ios-avfoundation-audio-streaming-storekit2</link>
+      <guid isPermaLink="true">https://mohitur.com/blog/ios-avfoundation-audio-streaming-storekit2</guid>
+      <pubDate>Sat, 24 Oct 2026 00:00:00 GMT</pubDate>
+      <description>How SpeakIT&apos;s native Swift 6 iOS app avoids UserDefaults token leaks, bypasses edge WAF blocks on AVPlayer audio streams, and reconciles StoreKit 2 purchases with Spring Boot.</description>
+    </item>
+    <item>
+      <title>Instant JWT Revocation Without Redis: Session Versioning with Caffeine Caching</title>
+      <link>https://mohitur.com/blog/jwt-invalidation-without-redis</link>
+      <guid isPermaLink="true">https://mohitur.com/blog/jwt-invalidation-without-redis</guid>
+      <pubDate>Tue, 20 Oct 2026 00:00:00 GMT</pubDate>
+      <description>Why stateless JWTs fail the moment you need instant logout—and how SpeakIT revokes tokens immediately without Redis using sessionVersion, Caffeine, and stale-cache double-checking.</description>
+    </item>
+    <item>
+      <title>Defense-in-Depth Rate Limiting: Composite Identity, Bucket4j, and AOP in Spring Boot</title>
+      <link>https://mohitur.com/blog/multi-layer-rate-limiting-spring-boot</link>
+      <guid isPermaLink="true">https://mohitur.com/blog/multi-layer-rate-limiting-spring-boot</guid>
+      <pubDate>Sun, 18 Oct 2026 00:00:00 GMT</pubDate>
+      <description>Why single-IP rate limiting fails against proxy rotation and corporate NATs—and how SpeakIT enforces composite IP, hashed-identity, and userId token buckets with Bucket4j and Spring AOP.</description>
+    </item>
+    <item>
+      <title>The Speech Provider Strategy Router: Managing Polly, ElevenLabs, and Sarvam Under Dynamic Plan Gating</title>
+      <link>https://mohitur.com/blog/speech-provider-strategy-router</link>
+      <guid isPermaLink="true">https://mohitur.com/blog/speech-provider-strategy-router</guid>
+      <pubDate>Wed, 14 Oct 2026 00:00:00 GMT</pubDate>
+      <description>How to design an extensible strategy pattern in Spring Boot 4 to route synthesis requests across diverse AI voice engines with runtime plan entitlement checks, live feature toggles, and atomic billing ledgers.</description>
+    </item>
+    <item>
+      <title>Webhook Idempotency and the Double-Handshake Subscription Lifecycle</title>
+      <link>https://mohitur.com/blog/webhook-idempotency-subscription-flow</link>
+      <guid isPermaLink="true">https://mohitur.com/blog/webhook-idempotency-subscription-flow</guid>
+      <pubDate>Sat, 10 Oct 2026 00:00:00 GMT</pubDate>
+      <description>How we eliminated payment replay vulnerabilities and duplicate billing upgrades using cryptographic HMAC verification, database idempotency tables, and zero-trust IDOR checks.</description>
+    </item>
+    <item>
+      <title>Zero-PII Structured Logging: Custom MDC Request Tracing and Logback Masking Appenders</title>
+      <link>https://mohitur.com/blog/zero-pii-structured-logging-spring-boot</link>
+      <guid isPermaLink="true">https://mohitur.com/blog/zero-pii-structured-logging-spring-boot</guid>
+      <pubDate>Tue, 06 Oct 2026 00:00:00 GMT</pubDate>
+      <description>Why ad-hoc log masking always leaks during incidents—and how SpeakIT correlates every HTTP request via MDC while scrubbing PII centrally in LogMaskingAppender.java.</description>
+    </item>
+    <item>
+      <title>Why Our Spring Boot API Was Slower Than Expected: Cloudflare Anycast, TLS Overhead, and HikariCP Tuning</title>
+      <link>https://mohitur.com/blog/cloudflare-anycast-hikaricp-latency-forensics</link>
+      <guid isPermaLink="true">https://mohitur.com/blog/cloudflare-anycast-hikaricp-latency-forensics</guid>
+      <pubDate>Fri, 02 Oct 2026 00:00:00 GMT</pubDate>
+      <description>A real-world latency investigation into why an API hosted on ARM64 Oracle Cloud experienced 600ms+ p95 latencies, and how diagnosing Anycast routing and database pool contention reduced response times by 80%.</description>
+    </item>
+    <item>
+      <title>Cloudflare R2 Avatar Storage with Local Fallback and Lightweight Usage Projections</title>
+      <link>https://mohitur.com/blog/user-avatar-r2-storage-and-usage-ledger</link>
+      <guid isPermaLink="true">https://mohitur.com/blog/user-avatar-r2-storage-and-usage-ledger</guid>
+      <pubDate>Wed, 30 Sep 2026 00:00:00 GMT</pubDate>
+      <description>Why user profile endpoints quietly become latency and security bottlenecks—and how SpeakIT&apos;s user module stores avatars in Cloudflare R2 with path-traversal-safe local fallback and slim JPA projections.</description>
+    </item>
+    <item>
+      <title>DevSecOps for Solo Developers: Automating Vulnerability Triage with CodeQL, Dependabot, and AI Agents</title>
+      <link>https://mohitur.com/blog/solo-devsecops-pipeline-ai-agents</link>
+      <guid isPermaLink="true">https://mohitur.com/blog/solo-devsecops-pipeline-ai-agents</guid>
+      <pubDate>Mon, 28 Sep 2026 00:00:00 GMT</pubDate>
+      <description>How a solo full-stack developer avoids drowning in CodeQL and Dependabot alerts using a four-stage triage pipeline under scripts/dependabot-vapt/ with automatic git rollbacks.</description>
+    </item>
+    <item>
+      <title>Hardening a Public Contact Endpoint Against Bots, Spam, and PII Leaks</title>
+      <link>https://mohitur.com/blog/hardening-public-contact-form-spring-boot</link>
+      <guid isPermaLink="true">https://mohitur.com/blog/hardening-public-contact-form-spring-boot</guid>
+      <pubDate>Sat, 26 Sep 2026 00:00:00 GMT</pubDate>
+      <description>Why unauthenticated contact forms become spam magnets—and how SpeakIT&apos;s contact module layers rate limiting, atomic X-Request-ID replay protection, honeypots, deduplication, and hashed IP storage.</description>
+    </item>
+    <item>
+      <title>Dynamic Runtime Feature Flags and Tiered Plan Limits in PostgreSQL</title>
+      <link>https://mohitur.com/blog/dynamic-runtime-feature-flags-postgresql</link>
+      <guid isPermaLink="true">https://mohitur.com/blog/dynamic-runtime-feature-flags-postgresql</guid>
+      <pubDate>Tue, 22 Sep 2026 00:00:00 GMT</pubDate>
+      <description>Why hardcoded YAML limits and uncached DB flags both fail in production—and how SpeakIT&apos;s SystemParameterService balances zero-latency caching with a live override switch.</description>
+    </item>
+    <item>
+      <title>Speech-to-Text Orchestration and Live WebSocket Proxying in Spring Boot</title>
+      <link>https://mohitur.com/blog/stt-live-websocket-and-provider-abstraction</link>
+      <guid isPermaLink="true">https://mohitur.com/blog/stt-live-websocket-and-provider-abstraction</guid>
+      <pubDate>Fri, 18 Sep 2026 00:00:00 GMT</pubDate>
+      <description>Why browsers cannot talk directly to paid STT APIs—and how SpeakIT&apos;s stt module deduplicates audio uploads, enforces fail-closed provider fallback, and buffers live microphone WebSockets.</description>
+    </item>
+    <item>
+      <title>Staged Registration, OTP Hashing, and Multi-Identifier Login in Spring Boot</title>
+      <link>https://mohitur.com/blog/auth-staged-signup-otp-spring-boot</link>
+      <guid isPermaLink="true">https://mohitur.com/blog/auth-staged-signup-otp-spring-boot</guid>
+      <pubDate>Sat, 12 Sep 2026 00:00:00 GMT</pubDate>
+      <description>Why inserting unverified signups into users breaks production invariants—and how SpeakIT stages registrations in pending_registrations, hashes OTPs, and resolves multi-identifier logins.</description>
+    </item>
+    <item>
+      <title>97% of organizations faced mobile malware attack in 2020: Checkpoint report</title>
+      <link>https://mohitur.com/blog/97-of-organizations-faced-mobile-malware-attack-in-2020-checkpoint-report</link>
+      <guid isPermaLink="true">https://mohitur.com/blog/97-of-organizations-faced-mobile-malware-attack-in-2020-checkpoint-report</guid>
+      <pubDate>Wed, 28 Apr 2021 00:00:00 GMT</pubDate>
+      <description>Check Point&apos;s 2021 Mobile Security Report surveyed 1,800 organizations across 2020, finding that 97% faced mobile threats and 93% of attacks originated over device networks.</description>
+    </item>
+    <item>
+      <title>Security Flaw in Apple’s AirDrop Can Leak Your Personal Info to a Stranger</title>
+      <link>https://mohitur.com/blog/security-flaw-in-apples-airdrop-can-leak-your-personal-info-to-a-stranger</link>
+      <guid isPermaLink="true">https://mohitur.com/blog/security-flaw-in-apples-airdrop-can-leak-your-personal-info-to-a-stranger</guid>
+      <pubDate>Mon, 26 Apr 2021 00:00:00 GMT</pubDate>
+      <description>Researchers at TU Darmstadt detailed an AirDrop flaw affecting over 1.5 billion Apple devices that could leak a user&apos;s phone number and email address to anyone within Wi-Fi range.</description>
+    </item>
+    <item>
+      <title>NitroRansomware Demands Discord Gift Codes</title>
+      <link>https://mohitur.com/blog/nitroransomware-demands-discord-gift-codes</link>
+      <guid isPermaLink="true">https://mohitur.com/blog/nitroransomware-demands-discord-gift-codes</guid>
+      <pubDate>Sun, 25 Apr 2021 00:00:00 GMT</pubDate>
+      <description>NitroRansomware disguises itself as a fake Discord Nitro generator, encrypts victim files with a .givemenitro extension, and demands a $9.99 gift code instead of cryptocurrency.</description>
+    </item>
+    <item>
+      <title>5 Steps to Protect Yourself Online from Hackers</title>
+      <link>https://mohitur.com/blog/5-steps-to-protect-yourself-online-from-hackers</link>
+      <guid isPermaLink="true">https://mohitur.com/blog/5-steps-to-protect-yourself-online-from-hackers</guid>
+      <pubDate>Fri, 19 Feb 2021 00:00:00 GMT</pubDate>
+      <description>Five practical habits to harden personal accounts and devices against credential stuffing, unpatched exploits, oversharing, and phishing attacks.</description>
+    </item>
+    <item>
+      <title>Indian Startup Community Prefers WhatsApp over Slack and Telegram</title>
+      <link>https://mohitur.com/blog/indian-startup-community-prefers-whatsapp-over-slack-and-telegram</link>
+      <guid isPermaLink="true">https://mohitur.com/blog/indian-startup-community-prefers-whatsapp-over-slack-and-telegram</guid>
+      <pubDate>Fri, 19 Feb 2021 00:00:00 GMT</pubDate>
+      <description>A 270-respondent Twitter poll by Startup Centre&apos;s Vijay Anand showed 37% of Indian founders preferred WhatsApp for startup communities, ahead of Slack (29%), Telegram (27%), and Discord (7%).</description>
+    </item>
+  </channel>
+</rss>

@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { describe, it, expect } from 'vitest';
 import { SITE } from '../data/site';
 import { TIMELINE } from '../data/timeline';
@@ -6,8 +8,8 @@ import { NOW } from '../data/now';
 import { USES } from '../data/uses';
 import { SKILLS } from '../data/skills';
 import { ABOUT } from '../data/about';
-import { getAllPosts, getPostsByYear } from '../lib/posts';
-import { buildFullTitle, renderMetaTags } from '../lib/seo';
+import { getAllPosts, getPostsByYear, loadPostHtml } from '../lib/posts';
+import { buildFullTitle, renderJsonLd, renderMetaTags } from '../lib/seo';
 
 describe('Site data integrity', () => {
   it('has valid site metadata and social links', () => {
@@ -39,12 +41,13 @@ describe('Site data integrity', () => {
 });
 
 describe('Blog pipeline', () => {
-  it('loads published posts without drafts', () => {
+  it('loads published posts without drafts and lazy-loads Shiki HTML', async () => {
     const published = getAllPosts({ includeDrafts: false });
 
     expect(published.length).toBeGreaterThan(0);
     expect(published.every((p) => !p.draft)).toBe(true);
-    expect(published[0]?.html).toContain('shiki');
+    const html = await loadPostHtml(published[0]!.slug);
+    expect(html).toContain('shiki');
   });
 
   it('groups posts by year descending', () => {
@@ -54,8 +57,8 @@ describe('Blog pipeline', () => {
   });
 });
 
-describe('SEO helper', () => {
-  it('renders title and Open Graph tags', () => {
+describe('SEO helper & feeds', () => {
+  it('renders title, Open Graph, RSS alternate, and JSON-LD', () => {
     expect(buildFullTitle(SITE.name)).toBe(SITE.name);
     expect(buildFullTitle('Projects')).toBe(`Projects — ${SITE.shortName}`);
     const meta = renderMetaTags({
@@ -65,5 +68,35 @@ describe('SEO helper', () => {
     });
     expect(meta).toContain('<title>Blog — Mohitur</title>');
     expect(meta).toContain('property="og:url" content="https://mohitur.com/blog"');
+    expect(meta).toContain('rel="alternate" type="application/rss+xml"');
+
+    const homeLd = renderJsonLd({
+      title: SITE.name,
+      description: SITE.intro,
+      path: '/',
+      type: 'profile',
+    });
+    expect(homeLd).toContain('"@type":"Person"');
+    expect(homeLd).toContain('"@type":"WebSite"');
+
+    const notFoundMeta = renderMetaTags({
+      title: '404 — Page not found',
+      description: 'Missing',
+      path: '/404',
+      noindex: true,
+    });
+    expect(notFoundMeta).toContain('name="robots" content="noindex, nofollow"');
+    expect(notFoundMeta).not.toContain('rel="canonical"');
+  });
+
+  it('validates generated sitemap.xml and robots.txt', () => {
+    const robots = fs.readFileSync(path.resolve(process.cwd(), 'public/robots.txt'), 'utf-8');
+    expect(robots).toContain('Sitemap: https://mohitur.com/sitemap.xml');
+
+    const sitemap = fs.readFileSync(path.resolve(process.cwd(), 'public/sitemap.xml'), 'utf-8');
+    expect(sitemap).toContain('<?xml version="1.0" encoding="UTF-8"?>');
+    expect(sitemap).not.toContain('/404');
+    expect(sitemap).not.toContain('<priority>');
+    expect(sitemap).not.toContain('<changefreq>');
   });
 });

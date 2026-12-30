@@ -18,18 +18,27 @@ function escapeXml(value) {
 function injectHeadMeta(template, headMeta) {
   const cleaned = template
     .replace(/<title>[\s\S]*?<\/title>\s*/i, '')
-    .replace(/<meta\s+name="(?:description|author|twitter:[^"]+)"[^>]*>\s*/gi, '')
+    .replace(/<meta\s+name="(?:description|author|robots|twitter:[^"]+)"[^>]*>\s*/gi, '')
     .replace(/<meta\s+property="og:[^"]+"[^>]*>\s*/gi, '')
-    .replace(/<link\s+rel="canonical"[^>]*>\s*/gi, '');
+    .replace(/<link\s+rel="(?:canonical|alternate)"[^>]*>\s*/gi, '')
+    .replace(/<script\s+type="application\/ld\+json">[\s\S]*?<\/script>\s*/gi, '');
 
   return cleaned.replace('</head>', `    ${headMeta}\n  </head>`);
 }
 
-function buildSitemapXml(site, routes) {
+function buildSitemapXml(site, routes, posts) {
+  const postDateByRoute = new Map(
+    posts.map((p) => [`/blog/${p.slug}`, p.date])
+  );
+
   const urls = routes
     .filter((r) => r !== '/404')
     .map((route) => {
       const loc = route === '/' ? `${site.url}/` : `${site.url}${route}`;
+      const lastmod = postDateByRoute.get(route);
+      if (lastmod && /^\d{4}-\d{2}-\d{2}$/.test(lastmod)) {
+        return `  <url>\n    <loc>${escapeXml(loc)}</loc>\n    <lastmod>${escapeXml(lastmod)}</lastmod>\n  </url>`;
+      }
       return `  <url>\n    <loc>${escapeXml(loc)}</loc>\n  </url>`;
     })
     .join('\n');
@@ -38,6 +47,36 @@ function buildSitemapXml(site, routes) {
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls}
 </urlset>
+`;
+}
+
+function buildRssXml(site, posts) {
+  const items = posts
+    .slice(0, 30)
+    .map((post) => {
+      const link = `${site.url}/blog/${post.slug}`;
+      const pubDate = new Date(`${post.date}T00:00:00Z`).toUTCString();
+      return `    <item>
+      <title>${escapeXml(post.title)}</title>
+      <link>${escapeXml(link)}</link>
+      <guid isPermaLink="true">${escapeXml(link)}</guid>
+      <pubDate>${escapeXml(pubDate)}</pubDate>
+      <description>${escapeXml(post.summary || post.title)}</description>
+    </item>`;
+    })
+    .join('\n');
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>${escapeXml(site.name)}</title>
+    <link>${escapeXml(site.url)}/</link>
+    <description>${escapeXml(site.intro)}</description>
+    <language>en-us</language>
+    <atom:link href="${escapeXml(site.url)}/rss.xml" rel="self" type="application/rss+xml" />
+${items}
+  </channel>
+</rss>
 `;
 }
 
@@ -69,13 +108,17 @@ async function main() {
     await fs.writeFile(outFile, pageHtml, 'utf-8');
   }
 
-  const { site } = getFeedData();
-  const sitemapXml = buildSitemapXml(site, routes);
+  const { site, posts } = getFeedData();
+  const sitemapXml = buildSitemapXml(site, routes, posts);
+  const rssXml = buildRssXml(site, posts);
+
   await fs.writeFile(path.join(distDir, 'sitemap.xml'), sitemapXml, 'utf-8');
   await fs.writeFile(path.join(rootDir, 'public', 'sitemap.xml'), sitemapXml, 'utf-8');
+  await fs.writeFile(path.join(distDir, 'rss.xml'), rssXml, 'utf-8');
+  await fs.writeFile(path.join(rootDir, 'public', 'rss.xml'), rssXml, 'utf-8');
 
   await fs.rm(ssrDir, { recursive: true, force: true });
-  console.log(`Pre-rendered ${routes.length} routes + sitemap.xml`);
+  console.log(`Pre-rendered ${routes.length} routes + sitemap.xml + rss.xml`);
 }
 
 main().catch((err) => {

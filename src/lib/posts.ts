@@ -1,16 +1,34 @@
 import type { BlogFrontmatter, BlogPost } from '../types';
 
-interface MarkdownModule {
+interface MarkdownMetaModule {
   frontmatter: BlogFrontmatter;
-  html: string;
   readingTime: string;
 }
 
-const rawModules = import.meta.glob<MarkdownModule>('../content/blog/*.md', { eager: true });
+interface MarkdownContentModule extends MarkdownMetaModule {
+  html: string;
+}
+
+const metaModules = import.meta.glob<MarkdownMetaModule>('../content/blog/*.md', {
+  eager: true,
+  query: '?meta',
+});
+
+const lazyContentModules = import.meta.glob<MarkdownContentModule>('../content/blog/*.md', {
+  eager: false,
+});
+
+const ssrHtmlBySlug = new Map<string, string>();
+
+export function registerSsrPostHtml(modules: Record<string, MarkdownContentModule>): void {
+  for (const [path, mod] of Object.entries(modules)) {
+    ssrHtmlBySlug.set(extractSlug(path), mod.html);
+  }
+}
 
 function extractSlug(filePath: string): string {
   const filename = filePath.split('/').pop() ?? '';
-  return filename.replace(/\.md$/, '');
+  return filename.replace(/\.md(?:\?.*)?$/, '');
 }
 
 function extractYear(dateStr: string): string {
@@ -32,7 +50,7 @@ export function formatPostDate(dateStr: string): string {
 export function getAllPosts(options?: { includeDrafts?: boolean }): BlogPost[] {
   const includeDrafts = options?.includeDrafts ?? import.meta.env.DEV;
 
-  const posts: BlogPost[] = Object.entries(rawModules).map(([path, mod]) => {
+  const posts: BlogPost[] = Object.entries(metaModules).map(([path, mod]) => {
     const slug = extractSlug(path);
     return {
       slug,
@@ -41,7 +59,7 @@ export function getAllPosts(options?: { includeDrafts?: boolean }): BlogPost[] {
       tags: mod.frontmatter.tags ?? [],
       summary: mod.frontmatter.summary ?? '',
       draft: Boolean(mod.frontmatter.draft),
-      html: mod.html,
+      html: ssrHtmlBySlug.get(slug) ?? '',
       readingTime: mod.readingTime,
       year: extractYear(mod.frontmatter.date),
     };
@@ -57,6 +75,56 @@ export function getPostBySlug(
   options?: { includeDrafts?: boolean }
 ): BlogPost | undefined {
   return getAllPosts(options).find((post) => post.slug === slug);
+}
+
+export async function loadPostHtml(slug: string): Promise<string> {
+  const cached = ssrHtmlBySlug.get(slug);
+  if (cached) return cached;
+
+  const entry = Object.entries(lazyContentModules).find(([path]) => extractSlug(path) === slug);
+  if (!entry) return '';
+
+  const mod = await entry[1]();
+  ssrHtmlBySlug.set(slug, mod.html);
+  return mod.html;
+}
+
+export function getAdjacentPosts(
+  slug: string,
+  options?: { includeDrafts?: boolean }
+): { previous?: BlogPost; next?: BlogPost } {
+  const posts = getAllPosts(options);
+  const index = posts.findIndex((p) => p.slug === slug);
+  if (index === -1) return {};
+  return {
+    next: index > 0 ? posts[index - 1] : undefined,
+    previous: index < posts.length - 1 ? posts[index + 1] : undefined,
+  };
+}
+
+export function getRelatedPosts(
+  slug: string,
+  limit = 3,
+  options?: { includeDrafts?: boolean }
+): BlogPost[] {
+  const posts = getAllPosts(options);
+  const current = posts.find((p) => p.slug === slug);
+  if (!current) return [];
+
+  const currentTags = new Set(current.tags.map((t) => t.toLowerCase()));
+  return posts
+    .filter((p) => p.slug !== slug)
+    .map((p) => {
+      const overlap = p.tags.reduce(
+        (acc, t) => acc + (currentTags.has(t.toLowerCase()) ? 1 : 0),
+        0
+      );
+      return { post: p, overlap };
+    })
+    .filter((item) => item.overlap > 0)
+    .sort((a, b) => b.overlap - a.overlap || b.post.date.localeCompare(a.post.date))
+    .slice(0, limit)
+    .map((item) => item.post);
 }
 
 export function getPostsByYear(

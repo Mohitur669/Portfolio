@@ -1,71 +1,42 @@
 ---
-title: 'Instant JWT Revocation Without Redis: Session Versioning with Caffeine Caching'
-date: '2026-10-20'
+title: "Instant JWT Revocation Without Redis: Session Versioning with Caffeine Caching"
+date: 2026-10-20
 tags:
   - Architecture
   - Security
   - Spring Boot
   - Java
-summary: >-
-  How to achieve immediate multi-device session revocation in a stateless Spring
-  Boot architecture without operating an expensive Redis cluster, using an
-  indexed column and local in-memory caching.
+summary: "Why stateless JWTs fail the moment you need instant logout—and how SpeakIT revokes tokens immediately without Redis using sessionVersion, Caffeine, and stale-cache double-checking."
 draft: false
 ---
 
-## The Problem and Constraints
+## The Backstory: The Stateless JWT Trap
 
-When building a Software-as-a-Service like SpeakIT, security requirements frequently collide with infrastructure budgets. A classic dilemma in JSON Web Token (JWT) architectures is **session revocation**:
+When we first shipped authentication in SpeakIT, we used standard stateless JWTs. On paper, stateless tokens look ideal: no session store, no extra infrastructure, and trivial horizontal scaling. Then reality hit in three places:
 
-1. **Tokens are stateless by design**: Once signed, a token remains cryptographically valid until its `exp` timestamp elapses.
-2. **Immediate revocation is a business requirement**: If a user resets their password, clicks "Log out of all devices", or has their subscription downgraded, their existing tokens must be rejected instantly. Allowing a 60-minute window for a stolen token to drain expensive voice synthesis credits is unacceptable.
-3. **The conventional solution (Redis Token Blacklisting)**: Storing revoked tokens or active session UUIDs in Redis works, but it introduces an operational tax. For a solo project deployed on an Oracle Cloud Infrastructure (OCI) Ampere instance, running and monitoring a separate Redis container adds memory pressure, backup complexity, and another network hop.
+1. **Logout didn't actually log users out:** Clearing the cookie on the frontend left the JWT cryptographically valid until its expiration timestamp. Anyone who copied the token—or another tab still holding it—could keep calling the API.
+2. **Password resets left old sessions alive:** Changing a password didn't revoke compromised tokens issued five minutes earlier.
+3. **Single-session / multi-login enforcement:** We wanted a new login to evict older sessions cleanly, returning an explicit `X-Logout-Reason: MULTI_LOGIN` header so the UI could explain *why* the old tab was signed out.
 
-I needed a mechanism that gives **immediate global token revocation** with **sub-millisecond latency**, zero external service dependencies, and negligible database load.
+The textbook answer is "spin up Redis and maintain a token denylist." On a lean ARM64 server, operating, securing, and monitoring an extra Redis cluster just for session revocation felt like unnecessary operational weight. Instead, we built instant JWT revocation using a `session_version` column on `users`, an in-memory Caffeine cache (`UserSessionCacheService.java`), and a stale-cache double-check inside `JwtAuthenticationFilter.java`.
 
-> **ADR 001: Session Versioning with Caffeine Local Caching over Redis Blacklisting** (Accepted)
->
-> - **Context:** We required immediate revocation of JWTs on logout or credential change without operating a Redis cluster on a single-node host.
-> - **Decision:** Embed a sessionVersion claim in every JWT payload, increment an indexed session_version column on the users table on logout, and validate the token on each request against a Caffeine in-memory cache.
-> - **Consequences:** Eliminated Redis entirely. Request validation incurs a local sub-microsecond cache check on 99.8% of requests. Cache misses fall back to a single indexed JPA projection query.
+## Step 1: Embed and Extract `sessionVersion` in `JwtService.java`
 
-## Options Considered
-
-Before settling on this architecture, I evaluated three distinct approaches:
-
-### 1. Redis Blocklist (The Standard Pattern)
-- **How it works**: On logout, store the token's JTI (`jti`) or the token string in Redis with a TTL equal to the token's remaining lifespan. Every incoming request queries Redis: `EXISTS blocklist:<jti>`.
-- **Why I rejected it**: It requires maintaining a Redis instance. If Redis crashes or runs out of memory, authentication fails closed (outage) or fails open (security vulnerability).
-
-### 2. Ephemeral Tokens with Short Lifespans (10-minute JWT + Refresh Token)
-- **How it works**: Issue short-lived access tokens (5–10 minutes) and store stateful refresh tokens in PostgreSQL.
-- **Why I rejected it**: A 5-minute compromise window is still too wide for financial fraud on expensive pay-per-character voice APIs (ElevenLabs and AWS Polly). Furthermore, silent refresh waterfalls increase mobile client complexity.
-
-### 3. Session Versioning with Caffeine Local Cache (The Chosen Solution)
-- **How it works**: Store a single `session_version BIGINT DEFAULT 1` column on the `users` table. Embed `sessionVersion: 1` as a private claim in the JWT. On logout or password reset, run `UPDATE users SET session_version = session_version + 1 WHERE id = :id`.
-- Every incoming request compares the token's `sessionVersion` with the user's current version. To protect PostgreSQL from repetitive reads, we cache the user's active session projection in an in-memory **Caffeine cache** with a 60-second sliding expiration.
-
-## How It Works in Spring Boot
-
-The implementation is split across three clean architectural components in our backend: `JwtService`, `UserSessionCacheService`, and `JwtAuthenticationFilter`.
-
-### 1. Claim Embedding at Token Creation
-
-When the user authenticates, `AuthService` passes the current database `session_version` into `JwtService.generateToken()`:
+When issuing a token during login, `AuthService.java` stamps the user's current `sessionVersion` into the JWT claims. `JwtService.java` signs the payload with HS256 and extracts the numeric claim safely:
 
 ```java
-// AuthService.java
-Map<String, Object> claims = new HashMap<>();
-claims.put("sessionVersion", user.getSessionVersion());
-claims.put("planType", user.getPlanType().name());
+// JwtService.java
+public String generateToken(Map<String, Object> extraClaims, UserDetails userDetails) {
+    return Jwts.builder()
+            .claims(extraClaims)
+            .subject(userDetails.getUsername())
+            .issuedAt(Date.from(Instant.now()))
+            .expiration(Date.from(Instant.now().plusMillis(jwtExpiration)))
+            .signWith(getSignInKey(), Jwts.SIG.HS256)
+            .compact();
+}
 
-String token = jwtService.generateToken(claims, userDetails);
-```
-
-In `JwtService.java`, we extract this claim safely using JJWT 0.12.6:
-
-```java
-// JwtService.java (com.speakit.security)
+@Nullable
 public Long extractSessionVersion(String token) {
     return extractClaim(token, claims -> {
         Object version = claims.get("sessionVersion");
@@ -77,122 +48,64 @@ public Long extractSessionVersion(String token) {
 }
 ```
 
-### 2. High-Performance Caffeine Caching Layer
+## Step 2: Cache a Narrow `UserSessionProjection` in `UserSessionCacheService.java`
 
-Querying PostgreSQL on every HTTP request would create unnecessary database connection contention. To shield HikariCP, `UserSessionCacheService` wraps an in-process Caffeine cache:
+Querying PostgreSQL on every single API request to check `session_version` would bottleneck HikariCP under load. `UserSessionCacheService.java` wraps `UserRepository.findSessionAndPlanByUsername` in a Caffeine cache with a 60-second TTL and a 10,000-entry cap:
 
 ```java
-// UserSessionCacheService.java (com.speakit.user.service)
-@Service
-@Slf4j
-public class UserSessionCacheService {
+// UserSessionCacheService.java
+private final Cache<String, Optional<UserSessionProjection>> sessionCache = Caffeine.newBuilder()
+        .maximumSize(10_000)
+        .expireAfterWrite(60, TimeUnit.SECONDS)
+        .build();
 
-    private final UserRepository userRepository;
-
-    // Cache session projections for 60 seconds (max 10,000 entries)
-    private final Cache<String, Optional<UserSessionProjection>> sessionCache = Caffeine.newBuilder()
-            .maximumSize(10_000)
-            .expireAfterWrite(60, TimeUnit.SECONDS)
-            .build();
-
-    public UserSessionCacheService(UserRepository userRepository) {
-        this.userRepository = userRepository;
+public Optional<UserSessionProjection> getUserSession(String username) {
+    if (username == null) {
+        return Optional.empty();
     }
+    return sessionCache.get(username.toLowerCase(), key -> userRepository.findSessionAndPlanByUsername(key));
+}
 
-    public Optional<UserSessionProjection> getUserSession(String username) {
-        if (username == null) return Optional.empty();
-        return sessionCache.get(username.toLowerCase(), 
-            key -> userRepository.findSessionAndPlanByUsername(key));
-    }
-
-    public void evictSession(String username) {
-        if (username != null) {
-            sessionCache.invalidate(username.toLowerCase());
-            log.debug("Evicted cached session for: {}", username);
-        }
+public void evictSession(String username) {
+    if (username != null) {
+        sessionCache.invalidate(username.toLowerCase());
     }
 }
 ```
 
-> **Projection Efficiency**
->
-> We query a minimal JPA interface projection (`UserSessionProjection`) containing only `id`, `sessionVersion`, `planType`, and `planExpiry`. This avoids loading the entire `User` entity graph or sensitive password hashes into memory.
+## Step 3: Extract Tokens From `Authorization` Headers or `HttpOnly` Cookies
 
-### 3. Filter Verification Pipeline
+SpeakIT serves both an Angular SPA (which prefers `HttpOnly` cookies to avoid `localStorage` XSS exposure) and a native iOS client (which sends `Authorization: Bearer <token>`). In `JwtAuthenticationFilter.java`, `extractToken(HttpServletRequest)` checks the `Authorization` header first and falls back to the `speakit_auth` cookie (`AUTH_COOKIE_NAME`), while skipping public routes (`/api/auth/login`, `/api/auth/register`, `/api/contact`, `/ws/`).
 
-In `JwtAuthenticationFilter.java`, we intercept incoming requests, pull the token version, and compare it against the cached projection:
+## Step 4: Verify `sessionVersion` With a Stale-Cache Fallback
+
+On authenticated requests, `JwtAuthenticationFilter` rejects tokens missing `sessionVersion` and compares the token's claim against `userProj.getSessionVersion()`. If they mismatch, it doesn't guess—it evicts the cache entry and queries PostgreSQL once to confirm whether the user genuinely logged out or logged in elsewhere:
 
 ```java
-// JwtAuthenticationFilter.java (com.speakit.security)
-UserSessionProjection userProj = userSessionCacheService
-        .getUserSession(username)
-        .orElse(null);
-
-Long tokenSessionVersion = jwtService.extractSessionVersion(jwt);
-
-if (userProj != null && tokenSessionVersion != null) {
-    if (tokenSessionVersion.longValue() != userProj.getSessionVersion().longValue()) {
-        // Multi-device or forced revocation detected
+// JwtAuthenticationFilter.java
+Long cachedVersion = userProj.getSessionVersion();
+if (tokenSessionVersion.longValue() != cachedVersion.longValue()) {
+    userSessionCacheService.evictSession(username);
+    UserSessionProjection freshProj = userRepository.findSessionAndPlanByUsername(username).orElse(null);
+    Long dbVersion = (freshProj != null) ? freshProj.getSessionVersion() : null;
+    if (freshProj != null && dbVersion != null && tokenSessionVersion.longValue() != dbVersion.longValue()) {
+        log.warn("Multi-login session eviction for user {}: tokenVer={}, dbVer={}",
+                username, tokenSessionVersion, dbVersion);
         response.setHeader("X-Logout-Reason", "MULTI_LOGIN");
-        response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Session expired or terminated remotely");
+        response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Multiple logins detected");
         return;
     }
+    userProj = freshProj;
 }
 ```
 
-### 4. Immediate Invalidation on Logout
+Before passing control down the filter chain, `JwtAuthenticationFilter` also blocks deactivated accounts (`!userProj.getIsActive()`) and attaches `planType`, `subscriptionStatus`, `planExpiry`, and `userId` as request attributes so downstream controllers never repeat the user lookup.
 
-When a user triggers logout, `AuthService` atomically updates the database and invalidates the local cache:
+## Step 5: Increment and Evict on Logout or Password Reset
 
-```java
-// AuthService.java
-@Transactional
-public void logout(String username) {
-    userRepository.incrementSessionVersion(username);
-    userSessionCacheService.evictSession(username);
-}
-```
+When a user logs out or resets their password, `userRepository.incrementSessionVersion(username)` bumps `users.session_version` atomically in SQL, and `userSessionCacheService.evictSession(username)` drops the Caffeine entry immediately. Every older JWT becomes invalid on its very next request.
 
-Because `evictSession()` is called immediately on the origin server, the next request from that client encounters a cache miss, re-queries PostgreSQL, discovers that `tokenSessionVersion < currentSessionVersion`, and rejects the token with a 401.
+## Lessons & Trade-offs
 
-### Token Verification Lifecycle
-
-1. **Header Extraction** (`JwtAuthenticationFilter`): Filter intercepts HTTP request, validates Bearer syntax, and parses JWT signature using HMAC-SHA256.
-2. **Caffeine Memory Lookup** (`UserSessionCacheService`): Checks local in-process cache for username. Lookup takes < 2 microseconds without touching HikariCP or the network.
-3. **Version Comparison** (`Security Context`): Compares claims.sessionVersion with user.session_version. If identical, request proceeds; if mismatched, returns 401 with X-Logout-Reason.
-
-## Edge Cases and Failure Modes
-
-### 1. The Multi-Instance Sync Trade-off
-In a multi-node horizontal deployment behind a round-robin load balancer, if Node A handles the `logout` request, it evicts its own local Caffeine cache and increments the DB column. Node B, however, could theoretically retain the old session projection for up to 60 seconds (its TTL).
-
-**How we address this**:
-- For our current single-node deployment (OCI 4-core Ampere running Coolify), this window is exactly **0.00 seconds** because all requests hit the same JVM memory space.
-- If we scale horizontally across multiple instances in the future, we can publish a lightweight Postgres `LISTEN/NOTIFY` event or RabbitMQ fanout to invalidate local Caffeine caches on sibling nodes, retaining the zero-Redis architecture.
-
-### 2. Null Session Version Backward Compatibility
-During migration, existing users with null `session_version` columns would cause NullPointerExceptions. We added a defensive check:
-
-```java
-if (user.getSessionVersion() == null) {
-    user.setSessionVersion(1L);
-}
-```
-
-## Trade-offs and Lessons
-
-### Session Versioning + Caffeine vs. Distributed Redis
-
-**Pros:**
-- Zero external infrastructure costs: no Redis server to configure, pay for, or monitor
-- Sub-microsecond memory lookups: eliminates inter-container network latency
-- Global revocation: invalidates all active tokens across all devices simultaneously with one SQL write
-- Zero serialization overhead: stores plain Java objects directly in JVM heap
-
-**Cons:**
-- Multi-node limitation: requires a notification mechanism (Postgres NOTIFY) if scaled to multiple instances
-- One database read every 60 seconds per active user
-
-## What We Learned
-
-Statelessness in REST APIs is often treated as dogma, but strict statelessness renders immediate token revocation mathematically impossible. By accepting a single indexed integer column on the user record and backing it with an in-memory Caffeine cache, we achieved instant revocation and multi-device session management while preserving our cloud bill at zero.
+- **Pros:** Zero external Redis cluster to operate, sub-microsecond cache hits for valid traffic, and instant global revocation with a single integer increment.
+- **Cons:** If scaled horizontally across multiple JVM nodes, sibling nodes can serve a stale projection for up to the 60-second TTL unless paired with a PostgreSQL `LISTEN/NOTIFY` invalidation broadcast.

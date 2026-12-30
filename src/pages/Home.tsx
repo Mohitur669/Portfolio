@@ -198,8 +198,6 @@ export const Home: React.FC = () => {
         </ol>
       </section>
 
-      <TimelineSection id="education-heading" heading="education" entries={educationEntries} />
-
       {/* Featured projects */}
       <section aria-labelledby="projects-heading" className="mt-7">
         <div className="flex items-baseline justify-between border-b border-border pb-0.5 mb-3">
@@ -232,6 +230,8 @@ export const Home: React.FC = () => {
           ))}
         </ul>
       </section>
+
+      <TimelineSection id="education-heading" heading="education" entries={educationEntries} />
 
       {/* Certifications */}
       {certificationEntries.length > 0 && (

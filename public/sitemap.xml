@@ -25,63 +25,143 @@
     <loc>https://mohitur.com/colophon</loc>
   </url>
   <url>
+    <loc>https://mohitur.com/blog/automated-vapt-and-postman-load-testing</loc>
+    <lastmod>2026-12-28</lastmod>
+  </url>
+  <url>
+    <loc>https://mohitur.com/blog/dpdp-account-deletion-and-post-commit-r2-purge</loc>
+    <lastmod>2026-12-25</lastmod>
+  </url>
+  <url>
+    <loc>https://mohitur.com/blog/streaming-stt-websocket-proxy-and-webhooks</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://mohitur.com/blog/multi-provider-tts-router-and-live-flags</loc>
+    <lastmod>2026-12-19</lastmod>
+  </url>
+  <url>
+    <loc>https://mohitur.com/blog/composite-rate-limiting-bucket4j-aop</loc>
+    <lastmod>2026-12-16</lastmod>
+  </url>
+  <url>
+    <loc>https://mohitur.com/blog/redis-free-jwt-revocation-and-staged-signup</loc>
+    <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
+    <loc>https://mohitur.com/blog/speakit-five-schema-monolith</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://mohitur.com/blog/postman-driven-load-tester-and-voice-verification</loc>
+    <lastmod>2026-11-12</lastmod>
+  </url>
+  <url>
+    <loc>https://mohitur.com/blog/sonarqube-issues-exporter-automation</loc>
+    <lastmod>2026-11-08</lastmod>
+  </url>
+  <url>
+    <loc>https://mohitur.com/blog/cloudflare-edge-security-auditor-scripts</loc>
+    <lastmod>2026-11-04</lastmod>
+  </url>
+  <url>
     <loc>https://mohitur.com/blog/automated-vapt-dependency-remediation-pipeline</loc>
+    <lastmod>2026-10-30</lastmod>
   </url>
   <url>
     <loc>https://mohitur.com/blog/ses-billing-circuit-breaker-and-async-alerts</loc>
+    <lastmod>2026-10-28</lastmod>
   </url>
   <url>
     <loc>https://mohitur.com/blog/ios-avfoundation-audio-streaming-storekit2</loc>
+    <lastmod>2026-10-24</lastmod>
   </url>
   <url>
     <loc>https://mohitur.com/blog/jwt-invalidation-without-redis</loc>
+    <lastmod>2026-10-20</lastmod>
   </url>
   <url>
     <loc>https://mohitur.com/blog/multi-layer-rate-limiting-spring-boot</loc>
+    <lastmod>2026-10-18</lastmod>
   </url>
   <url>
     <loc>https://mohitur.com/blog/speech-provider-strategy-router</loc>
+    <lastmod>2026-10-14</lastmod>
   </url>
   <url>
     <loc>https://mohitur.com/blog/webhook-idempotency-subscription-flow</loc>
+    <lastmod>2026-10-10</lastmod>
   </url>
   <url>
     <loc>https://mohitur.com/blog/zero-pii-structured-logging-spring-boot</loc>
+    <lastmod>2026-10-06</lastmod>
   </url>
   <url>
     <loc>https://mohitur.com/blog/cloudflare-anycast-hikaricp-latency-forensics</loc>
+    <lastmod>2026-10-02</lastmod>
+  </url>
+  <url>
+    <loc>https://mohitur.com/blog/user-avatar-r2-storage-and-usage-ledger</loc>
+    <lastmod>2026-09-30</lastmod>
   </url>
   <url>
     <loc>https://mohitur.com/blog/solo-devsecops-pipeline-ai-agents</loc>
+    <lastmod>2026-09-28</lastmod>
+  </url>
+  <url>
+    <loc>https://mohitur.com/blog/hardening-public-contact-form-spring-boot</loc>
+    <lastmod>2026-09-26</lastmod>
+  </url>
+  <url>
+    <loc>https://mohitur.com/blog/dynamic-runtime-feature-flags-postgresql</loc>
+    <lastmod>2026-09-22</lastmod>
+  </url>
+  <url>
+    <loc>https://mohitur.com/blog/stt-live-websocket-and-provider-abstraction</loc>
+    <lastmod>2026-09-18</lastmod>
+  </url>
+  <url>
+    <loc>https://mohitur.com/blog/auth-staged-signup-otp-spring-boot</loc>
+    <lastmod>2026-09-12</lastmod>
   </url>
   <url>
     <loc>https://mohitur.com/blog/97-of-organizations-faced-mobile-malware-attack-in-2020-checkpoint-report</loc>
+    <lastmod>2021-04-28</lastmod>
   </url>
   <url>
     <loc>https://mohitur.com/blog/security-flaw-in-apples-airdrop-can-leak-your-personal-info-to-a-stranger</loc>
+    <lastmod>2021-04-26</lastmod>
   </url>
   <url>
     <loc>https://mohitur.com/blog/nitroransomware-demands-discord-gift-codes</loc>
+    <lastmod>2021-04-25</lastmod>
   </url>
   <url>
     <loc>https://mohitur.com/blog/5-steps-to-protect-yourself-online-from-hackers</loc>
+    <lastmod>2021-02-19</lastmod>
   </url>
   <url>
     <loc>https://mohitur.com/blog/indian-startup-community-prefers-whatsapp-over-slack-and-telegram</loc>
+    <lastmod>2021-02-19</lastmod>
   </url>
   <url>
     <loc>https://mohitur.com/blog/developer-successfully-boots-ubuntu-on-an-iphone-7</loc>
+    <lastmod>2021-02-17</lastmod>
   </url>
   <url>
     <loc>https://mohitur.com/blog/hacking-passwords-and-webcams-more-with-google-dorks</loc>
+    <lastmod>2021-02-01</lastmod>
   </url>
   <url>
     <loc>https://mohitur.com/blog/hackthebox-invite-challenge-very-easy</loc>
+    <lastmod>2020-12-12</lastmod>
   </url>
   <url>
     <loc>https://mohitur.com/blog/data-access-limitation-of-chrome-extensions-starting-2021</loc>
+    <lastmod>2020-12-10</lastmod>
   </url>
   <url>
     <loc>https://mohitur.com/blog/learn-how-hyper-text-transfer-protocol-works</loc>
+    <lastmod>2020-11-03</lastmod>
   </url>
 </urlset>
