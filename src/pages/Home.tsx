@@ -64,6 +64,8 @@ const TimelineSection: React.FC<{ id: string; heading: string; entries: Timeline
                     alt=""
                     width={16}
                     height={16}
+                    loading="lazy"
+                    decoding="async"
                     className="inline-block w-4 h-4 mr-1.5 align-text-bottom object-contain"
                   />
                 )}
@@ -116,6 +118,8 @@ export const Home: React.FC = () => {
           alt={SITE.avatarAlt}
           width={176}
           height={176}
+          {...({ fetchpriority: 'high' } as Record<string, string>)}
+          decoding="async"
           className="w-28 h-28 sm:w-44 sm:h-44 object-cover shrink-0"
         />
         <div className="min-w-0">

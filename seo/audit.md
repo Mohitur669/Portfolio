@@ -1,39 +1,39 @@
-# Technical SEO Audit — `mohitur.com` (Phase 1)
+# Technical SEO Audit — `mohitur.com`
 
-## 1. Site & Architecture Baseline
-- **Live base URL:** `https://mohitur.com` (`https://www.mohitur.com/` returns `307` -> `https://mohitur.com/`)
-- **Hosting & config:** Vercel (`vercel.json`: `"cleanUrls": true, "trailingSlash": false`)
-- **Router:** Custom History API router (`src/lib/router.tsx`, no `#` hash routes)
-- **Content loading:** `src/lib/posts.ts` (`import.meta.glob('../content/blog/*.md', { eager: true })`) + `src/lib/vite-markdown.ts` (`gray-matter` + `marked` + `shiki`)
-- **Pre-rendering:** `scripts/prerender.mjs` pre-renders all static routes + 35 blog posts + `/404` into `dist/<route>/index.html`, `dist/404.html`, and `dist/sitemap.xml` (44 routes total).
+## 1. Executive Summary
+- **Site:** `https://mohitur.com` — personal portfolio and technical blog of Mohd Mohitur Rahaman.
+- **Current state (post-PR #45):** Static HTML pre-rendering covers all 44 routes (8 static pages + 35 published posts + `/404`). Live probes confirm `200 OK` on `/`, `/robots.txt`, `/sitemap.xml`, `/rss.xml`, and real `404` on unknown URLs.
+- **Key improvements verified:** Main client JS bundle reduced from `731.53 kB` to `211 kB` via `?meta` + lazy `.md` chunk splitting; JSON-LD (`Person`, `WebSite`, `BlogPosting`, `BreadcrumbList`) rendered in initial HTML; `noindex, nofollow` on `/404`; `sitemap.xml` includes `<lastmod>` from post frontmatter; `/rss.xml` generated automatically; `fetchPriority="high"` on LCP hero avatar and `loading="lazy"` on below-the-fold logos.
+- **Remaining manual items:** Vercel `www` permanent `308` redirect (currently `307`), duplicate `*.vercel.app` `noindex` verification, Google Search Console & Bing Webmaster Tools submission (see `seo/launch-checklist.md`), and mobile Lighthouse lab audit (unavailable locally because `lighthouse` CLI is not installed).
 
-## 2. Public Route & Live Probe Summary
+## 2. Project Architecture
+- **Framework:** React + TypeScript + Vite (`vite.config.ts`)
+- **Router:** Custom History API router (`src/lib/router.tsx`, clean URLs, no `#` hash routes)
+- **Content:** Plain Markdown (`.md`) in `src/content/blog/`, compiled at build time via `src/lib/vite-markdown.ts` (`gray-matter` + `marked` + `shiki`)
+- **Pre-rendering:** `vite build --ssr src/entry-server.tsx` + `scripts/prerender.mjs` -> `dist/<route>/index.html`, `dist/404.html`, `dist/sitemap.xml`, `dist/rss.xml`
+- **Hosting:** Vercel (`vercel.json`: `"cleanUrls": true, "trailingSlash": false`)
 
-| Route / URL | Status | Indexable | Canonical | Title / Desc / H1 | Initial HTML | Structured Data | Notes |
-|---|---|---|---|---|---|---|---|
-| `/` | `200` | Yes | `https://mohitur.com/` | Unique H1; `description` is only 34 chars (`SITE.tagline`) | Yes | None | Missing `Person` & `WebSite` JSON-LD |
-| `/projects`, `/blog`, `/archive`, `/now`, `/uses`, `/about`, `/colophon` | `200` | Yes | Self-canonical | Unique title, desc, 1 H1 each | Yes | None | Missing `BreadcrumbList` JSON-LD |
-| `/blog/<slug>` (35 posts) | `200` | Yes | Self-canonical (`https://mohitur.com/blog/<slug>`) | Unique title, summary, 1 H1 | Yes | None | Missing `BlogPosting` & `BreadcrumbList`; no prev/next/related links in `BlogPost.tsx` |
-| `/videos` | Not in `getStaticRoutes()` | Hidden | N/A | N/A | No | None | Commented out in `App.tsx` and `entry-server.tsx` |
-| `/404` & unknown URLs | `404` (live `/definitely-missing-404-test` returned `404`) | Should be `noindex` | Points to `/404` | 1 H1 (`404 — Page not found`) | Yes | None | Missing `<meta name="robots" content="noindex" />` on `/404` |
-| `/robots.txt` | `200` | N/A | N/A | `Allow: /` + `Sitemap: https://mohitur.com/sitemap.xml` | N/A | N/A | Valid |
-| `/sitemap.xml` | `200` | N/A | N/A | `<loc>` only | N/A | N/A | Missing `<lastmod>`, no XML/canonical/drafts automated test |
-| `/rss.xml` | `404` | N/A | N/A | Missing | N/A | N/A | No RSS feed generated |
-| `https://www.mohitur.com/` | `307` -> `https://mohitur.com/` | Redirect | N/A | N/A | N/A | N/A | Vercel temporary `307`; prefer permanent `308`/`301` in Vercel domain settings |
-| `*.vercel.app` duplicate host | Unknown (not probed) | Check `X-Robots-Tag` | N/A | N/A | N/A | N/A | Verify Vercel preview/default domain sends `X-Robots-Tag: noindex` |
-| Mobile Lighthouse (lab) | Not run | N/A | N/A | N/A | N/A | N/A | `lighthouse` CLI not installed locally; JS bundle is `731.53 kB` (`157.27 kB` gzip) |
+## 3. Production URL Inventory (43 Indexable + 1 Excluded)
+- **Static (8):** `/`, `/projects`, `/blog`, `/archive`, `/now`, `/uses`, `/about`, `/colophon` — all `200`, indexable, self-canonical, unique title/description/H1, JSON-LD `BreadcrumbList` (plus `Person` + `WebSite` on `/`, `Person` on `/about`).
+- **Blog posts (35):** `/blog/<slug>` — all `200`, indexable, self-canonical, unique title/summary/H1, JSON-LD `BlogPosting` + `BreadcrumbList`, `← prev` / `↑ back to top` / `next →` + `related posts`.
+- **Excluded:** `/404` (`404`, `noindex, nofollow`, excluded from `sitemap.xml`), `/videos` (hidden/commented out).
 
----
+## 4. Technical Crawlability, Rendering & Indexability
+- All 44 routes ship full semantic HTML, `<h1>`, `<link rel="canonical">`, Open Graph, and JSON-LD in the initial HTML response before JS executes.
+- Unknown URLs return HTTP `404` via `dist/404.html` (verified live on `/definitely-missing-404-test` -> `HTTP/2 404`), avoiding SPA soft-404s.
 
-## 3. Ranked Fix List (Impact × Effort)
+## 5. Metadata, Sitemap, RSS & Structured Data
+- `public/robots.txt`: `Allow: /` + `Sitemap: https://mohitur.com/sitemap.xml`.
+- `sitemap.xml`: Valid UTF-8 XML with `<loc>` and `<lastmod>` (frontmatter `date` for posts, omitted where unknown); excludes `/404` and drafts; zero `<priority>` / `<changefreq>`.
+- `rss.xml`: Valid RSS 2.0 feed with `<atom:link rel="self">`, advertised via `<link rel="alternate" type="application/rss+xml">`.
+- JSON-LD: `Person`, `WebSite`, `BlogPosting`, `BreadcrumbList` generated strictly from visible page data.
 
-| Rank | Issue | Impact | Effort | Phase | Proposed Fix |
-|---|---|---|---|---|---|
-| 1 | **Main JS bundle is 731.53 kB** (`eager: true` bundles all 35 posts' HTML into main chunk) | High | Medium | Phase 4 | Lazy-load post bodies (`import.meta.glob` non-eager on client or route splitting) while keeping SSR pre-render synchronous |
-| 2 | **No JSON-LD structured data** (`Person`, `WebSite`, `BlogPosting`, `BreadcrumbList`) | High | Low | Phase 4 | Emit route-specific JSON-LD in `seo.ts` / `entry-server.tsx` from true visible data |
-| 3 | **`sitemap.xml` lacks `<lastmod>` and automated validation tests** | High | Low | Phase 3 | Derive `<lastmod>` from post `date` (or git commit date), add tests for valid XML, no drafts, self-canonical |
-| 4 | **No RSS feed (`/rss.xml` returns `404`)** | Medium | Low | Phase 3 | Generate valid UTF-8 `dist/rss.xml` (and `<link rel="alternate" type="application/rss+xml">`) at build time |
-| 5 | **No internal cross-linking in `BlogPost.tsx`** | High | Medium | Phase 4 | Add Previous/Next post navigation, Related Posts by shared tags, and Projects ↔ Posts links |
-| 6 | **Home page meta description too short (34 chars)** | Medium | Low | Phase 4 | Use rich summary (`SITE.intro` / concise ~150-char bio) for `/` description |
-| 7 | **`/404` lacks `noindex` & `App.tsx` doesn't sync canonical/meta on client navigation** | Low | Low | Phase 2/4 | Add `noindex` on `/404` and sync canonical/description in `App.tsx` |
-| 8 | **Duplicate `*.vercel.app` & `307` `www` redirect** | Medium | Low | Phase 5 | Manual Vercel dashboard check: permanent `308` on `www` and `X-Robots-Tag: noindex` on preview URLs |
+## 6. Performance, Mobile & Core Web Vitals
+- **Bundle splitting:** Lazy `.md` HTML chunks keep initial client JS at `~211 kB` (`dist/assets/index-*.js`), CSS at `~15.7 kB`.
+- **Images:** Hero avatar (`176x176` `.webp`) uses `fetchPriority="high"` + `decoding="async"` + explicit dimensions; timeline icons use `width={16} height={16} loading="lazy" decoding="async"`.
+- **Lab limitation:** `lighthouse` CLI is not installed in this environment; run Google PageSpeed Insights against `https://mohitur.com/` and a `/blog/<slug>` URL after deploy for mobile LCP/CLS/TBT lab numbers, and monitor real-user CWV in Search Console.
+
+## 7. Content, Internal Linking & Duplicate Hosts
+- **Internal linking:** Home → Projects/Blog; Projects (SpeakIt) → architecture posts; BlogPost → `← prev` / `next →` + tag-matched `related posts`.
+- **Search intent & volume:** One primary technical topic per post; search volumes marked **unknown** (no keyword-volume data source connected).
+- **Duplicate hosts:** `https://www.mohitur.com/` returns `307` -> `https://mohitur.com/` (manual Vercel dashboard step: switch to `308` permanent redirect and confirm `*.vercel.app` preview URLs emit `X-Robots-Tag: noindex`).
