@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import {
   formatPostDate,
   getAdjacentPosts,
+  getCachedPostHtml,
   getPostBySlug,
   getRelatedPosts,
   loadPostHtml,
@@ -12,7 +13,8 @@ import { NotFound } from './NotFound';
 export const BlogPost: React.FC<{ slug: string }> = ({ slug }) => {
   const post = getPostBySlug(slug);
   const [html, setHtml] = useState<string>(() => {
-    if (post?.html) return post.html;
+    const cached = post?.html || getCachedPostHtml(slug);
+    if (cached) return cached;
     if (typeof document !== 'undefined') {
       const preRendered = document.querySelector(`#root[data-route="/blog/${slug}"] .prose`);
       if (preRendered) return preRendered.innerHTML;
@@ -23,8 +25,9 @@ export const BlogPost: React.FC<{ slug: string }> = ({ slug }) => {
   useEffect(() => {
     let cancelled = false;
     if (!post) return;
-    if (post.html) {
-      setHtml(post.html);
+    const cached = post.html || getCachedPostHtml(slug);
+    if (cached) {
+      setHtml(cached);
       return;
     }
     loadPostHtml(slug).then((loaded) => {
