@@ -113,15 +113,17 @@ export const BlogPost: React.FC<{ slug: string }> = ({ slug }) => {
           )}
 
           {related.length > 0 && (
-            <section className="space-y-2">
+            <section className="space-y-2 border-t border-border pt-4">
               <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">
                 related posts
               </h2>
               <ul className="space-y-1.5">
                 {related.map((item) => (
-                  <li key={item.slug} className="flex flex-wrap items-baseline justify-between gap-x-3">
-                    <Link to={`/blog/${item.slug}`}>{item.title}</Link>
-                    <span className="text-xs text-muted tabular-nums">
+                  <li key={item.slug} className="flex items-baseline justify-between gap-3">
+                    <Link to={`/blog/${item.slug}`} className="min-w-0 flex-1 truncate">
+                      {item.title}
+                    </Link>
+                    <span className="shrink-0 text-xs text-muted tabular-nums">
                       {formatPostDate(item.date)}
                     </span>
                   </li>
