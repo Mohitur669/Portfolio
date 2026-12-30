@@ -89,7 +89,7 @@ describe('SEO helper & feeds', () => {
     expect(notFoundMeta).not.toContain('rel="canonical"');
   });
 
-  it('validates generated sitemap.xml and robots.txt', () => {
+  it('validates generated sitemap.xml, rss.xml, and robots.txt', () => {
     const robots = fs.readFileSync(path.resolve(process.cwd(), 'public/robots.txt'), 'utf-8');
     expect(robots).toContain('Sitemap: https://mohitur.com/sitemap.xml');
 
@@ -98,5 +98,21 @@ describe('SEO helper & feeds', () => {
     expect(sitemap).not.toContain('/404');
     expect(sitemap).not.toContain('<priority>');
     expect(sitemap).not.toContain('<changefreq>');
+
+    const locs = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)).map((m) => m[1]);
+    expect(locs.length).toBeGreaterThan(0);
+    expect(new Set(locs).size).toBe(locs.length);
+    expect(locs.every((u) => u?.startsWith('https://mohitur.com/'))).toBe(true);
+
+    const publishedSlugs = new Set(getAllPosts({ includeDrafts: false }).map((p) => p.slug));
+    for (const slug of publishedSlugs) {
+      expect(locs).toContain(`https://mohitur.com/blog/${slug}`);
+    }
+
+    const rss = fs.readFileSync(path.resolve(process.cwd(), 'public/rss.xml'), 'utf-8');
+    expect(rss).toContain('<?xml version="1.0" encoding="UTF-8"?>');
+    expect(rss).toContain('<rss version="2.0"');
+    expect(rss).toContain('<atom:link href="https://mohitur.com/rss.xml"');
+    expect(rss).toContain('<item>');
   });
 });
