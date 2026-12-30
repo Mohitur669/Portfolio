@@ -13,12 +13,12 @@ summary: >-
 draft: false
 ---
 
-## The Problem and Constraints
+## The Backstory: One Replayed Signature Could Extend a Plan for 8 Years
 
 Integrating recurring subscription payments is one of the highest-stakes areas of software engineering. Payment gateways (Stripe, Razorpay, LemonSqueezy) operate under asynchronous distributed network realities:
 
 1. **At-least-once delivery guarantees**: Gateways frequently retry webhooks when network hiccups or transient timeouts occur. If your webhook endpoint is not strictly **idempotent**, duplicate webhooks can credit a user's subscription multiple times, issue double invoices, or corrupt account balances.
-2. **Replay attacks**: In our early security audit (`security-audit-report.md`), we discovered a critical vulnerability: our client-side payment verification endpoint accepted a signed payment signature and extended the user's plan. Because the backend didn't track whether that specific payment ID had already been credited, an attacker could replay the identical valid signature 100 times to extend their subscription for 8 years for free.
+2. **Replay attacks**: In our early security audit, we discovered a critical vulnerability: our client-side payment verification endpoint accepted a signed payment signature and extended the user's plan. Because the backend didn't track whether that specific payment ID had already been credited, an attacker could replay the identical valid signature 100 times to extend their subscription for 8 years for free.
 3. **Insecure Direct Object Reference (IDOR)**: A malicious user could initiate a checkout order, let it lapse, and then intercept a valid webhook or order confirmation payload belonging to another customer to upgrade their own account.
 
 To close these vulnerabilities, we engineered a **Double-Handshake Subscription Architecture** that guarantees single-execution idempotency and cryptographic integrity.
@@ -182,3 +182,7 @@ By transitioning the status from `PENDING` to `SUCCESS` within an ACID transacti
 ## What We Learned
 
 Payment integrations cannot rely on client good-will or single-point callbacks. Gateways will retry webhooks; browsers will drop connections; malicious users will attempt to replay signatures. By enforcing cryptographic HMAC verification, user IDOR ownership checks, and database-level idempotency state tables, we created a billing engine that handles real-world distributed chaos safely.
+
+## Try It Yourself
+
+Compare your own webhook handler against a two-step check: verify the HMAC signature *before* parsing JSON or touching PostgreSQL, then insert into a unique-constrained `webhook_events` table. See how this connects with [live STT WebSocket proxying](/blog/streaming-stt-websocket-proxy-and-webhooks) and [DPDP financial anonymization on account deletion](/blog/dpdp-account-deletion-and-post-commit-r2-purge).

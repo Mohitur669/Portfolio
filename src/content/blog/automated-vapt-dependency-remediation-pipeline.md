@@ -7,40 +7,79 @@ tags:
   - AI
   - Automation
 summary: >-
-  A three-phase VAPT pipeline that aggregates Dependabot CVEs by CVSS/EPSS,
-  fast-tracks safe npm bumps automatically, and hands complex Maven upgrades to
-  a test-gated AI agent.
+  Why Dependabot alert fatigue stalls solo teams—and how SpeakIT's three-phase VAPT pipeline pairs dependabot_report.py, deterministic npm overrides in auto-fix-npm.py, and test-gated Maven upgrades.
 draft: false
 ---
 
-Managing dependency vulnerabilities across a polyglot codebase (Java/Maven backend + TypeScript/Angular frontend) quickly becomes noisy if every Dependabot alert requires manual triage. SpeakIT uses a three-phase **Vulnerability Assessment and Penetration Testing (VAPT)** pipeline that separates trivial version bumps from breaking backend upgrades.
+## The Backstory: Drowning in Transitive CVE Alerts
 
-## Phase 1: Vulnerability aggregation (Python)
+Every polyglot repository eventually hits Dependabot alert fatigue. Between a Java/Maven backend and a TypeScript/Angular frontend, a single upstream advisory in a transitive package like `undici`, `tar`, or `jackson-databind` can spawn five overlapping alerts across lockfiles. Clicking through GitHub's Security tab one alert at a time eats entire weekends, while blindly running `npm audit fix --force` breaks Angular builds with major-version jumps.
 
-A scheduled GitHub Actions workflow (`.github/workflows/dependabot-report.yml`) invokes `dependabot_report.py` to pull paginated Dependabot alerts from the GitHub Security API:
+We needed a repeatable **Vulnerability Assessment and Penetration Testing (VAPT)** workflow that turned raw GitHub Security alerts into a prioritized queue, handled deterministic `npm` overrides automatically, and isolated breaking `pom.xml` upgrades behind `mvn test` gates.
 
-- Normalizes nested advisory metadata and extracts **CVSS** and **EPSS** scores.
-- Deduplicates overlapping alerts for the same package by computing the highest required patched version.
-- Emits three artifacts:
-  - `agent-queue.json` (severity-ordered remediation queue)
-  - `fix-vapt-alerts.md` (consolidated remediation brief)
-  - Human-readable HTML/PDF audit reports.
+## Step 1: Aggregate CVEs and Score Severity in `.github/scripts/dependabot_report.py`
 
-## Phase 2: Local orchestration & npm fast-track (Bash + Python)
+A scheduled workflow (`.github/workflows/dependabot-report.yml`) invokes `dependabot_report.py` to pull paginated Dependabot alerts from the GitHub REST API, normalize CVSS v3/v4 vectors and EPSS exploitability scores, and sort every open alert by severity:
 
-`generate-vapt-reports.sh` acts as the local entry point—provisioning a Python virtualenv, verifying `gh` CLI token scopes, and running Phase 1.
+```python
+# .github/scripts/dependabot_report.py
+SEVERITY_ORDER = {"critical": 0, "high": 1, "medium": 2, "moderate": 2, "low": 3}
 
-Immediately afterward, `auto-fix-npm.py` handles straightforward frontend updates:
+UPGRADE_HINTS = {
+    "npm": {
+        "direct": "npm install {name}@^{version}",
+        "transitive": (
+            "Transitive dependency — bump the parent package, or pin it:\n"
+            '  package.json  "overrides": {{ "{name}": "^{version}" }}'
+        ),
+    },
+    "maven": {
+        "direct": "Set <version>{version}</version> for {name} in pom.xml",
+    },
+}
+```
 
-1. Filters `agent-queue.json` for safe `npm` dependency bumps.
-2. Updates `package.json` / lockfiles, runs `npm ci` and the frontend test suite.
-3. Commits verified fixes onto a dedicated `vapt-fix` branch without manual intervention.
+From one API pass, `dependabot_report.py` writes `alerts.json` (unmodified API ground truth), `agent-queue.json` (a severity-ordered work queue), per-alert fix briefs, and styled HTML/PDF audit reports.
 
-## Phase 3: Test-gated AI remediation for backend dependencies
+## Step 2: Fast-Track Deterministic `npm` Overrides in `auto-fix-npm.py`
 
-Complex backend alerts (such as `pom.xml` upgrades in Spring Boot or transitive Jackson/Netty CVEs) bypass the fast-track and are handed off to an AI agent via `fix-vapt-alerts.md`:
+Locally, `scripts/dependabot-vapt/generate-vapt-reports.sh` provisions a Python environment, verifies `gh` CLI permissions, and triggers `scripts/dependabot-vapt/auto-fix-npm.py`. For direct dependencies, `update_package_json` bumps the version in `dependencies` or `devDependencies`; for transitive packages, `_sync_override` pins the patched version under `frontend/package.json` `overrides`:
 
-- Workspace governance rules restrict the agent to reading the consolidated queue and running build verification.
-- For each queued CVE, the agent updates `pom.xml`, runs `mvn clean compile test`, and only marks the item resolved once the full JVM test suite passes.
+```python
+# scripts/dependabot-vapt/auto-fix-npm.py
+def _sync_override(data, pkg, target, is_direct):
+    overrides = data.setdefault("overrides", {})
+    if not is_direct:
+        overrides[pkg] = f"^{target}"
+    elif pkg in overrides:
+        overrides[pkg] = target
 
-By automating the 80% of repetitive `npm` bumps and gating complex Java upgrades behind deterministic `mvn test` checks, security maintenance stays predictable without slowing down feature work.
+def update_package_json(pkg, target):
+    pkg_path = Path("frontend/package.json")
+    with open(pkg_path, "r", encoding="utf-8") as f:
+        data = json.load(f)
+
+    replaced = False
+    for section in ["dependencies", "devDependencies"]:
+        if section in data and pkg in data[section]:
+            data[section][pkg] = target
+            replaced = True
+
+    _sync_override(data, pkg, target, replaced)
+    with open(pkg_path, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2)
+        f.write("\n")
+```
+
+## Step 3: Gate Every Bump With Install, Build, and Tests
+
+Automation without a rollback gate is worse than manual editing. `process_package_fix` runs `npm install` followed by `npm run build && npm test -- --watch=false` inside `frontend/`. If either step exits non-zero, it immediately executes `git checkout package.json package-lock.json` and skips that package, leaving the branch clean.
+
+## Step 4: Route Maven CVEs Through the Agentic `mvn test` Gate
+
+Backend vulnerabilities in `pom.xml` (such as Spring Boot starters or transitive Netty/Jackson advisories) stay in `agent-queue.json`. Those items are resolved via explicit `pom.xml` version or BOM updates and must pass `mvn clean compile test` before any diff is committed.
+
+## Lessons & Trade-offs
+
+- **Separate deterministic from judgment calls:** 80% of frontend CVEs are safe transitive overrides; automating those with build/test rollbacks frees time for the 20% of backend upgrades that actually need engineering judgment.
+- **Audit trail:** Keeping `alerts.json` and generated PDF/HTML reports gives an instant compliance snapshot after every patch cycle.

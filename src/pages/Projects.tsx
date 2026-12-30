@@ -1,5 +1,6 @@
 import React from 'react';
 import { PROJECTS } from '../data/projects';
+import { Link } from '../lib/router';
 
 export const Projects: React.FC = () => {
   return (
@@ -31,6 +32,16 @@ export const Projects: React.FC = () => {
               <span className="text-ink">role:</span> {project.role}
             </p>
             <p className="text-xs font-mono text-muted">{project.stack.join(', ')}</p>
+            {project.id === 'speakit' && (
+              <p className="text-xs text-muted">
+                architecture notes:{' '}
+                <Link to="/blog/speakit-five-schema-monolith">5-schema monolith</Link>
+                {' · '}
+                <Link to="/blog/multi-provider-tts-router-and-live-flags">TTS router</Link>
+                {' · '}
+                <Link to="/blog/dpdp-account-deletion-and-post-commit-r2-purge">DPDP deletion</Link>
+              </p>
+            )}
           </li>
         ))}
       </ul>

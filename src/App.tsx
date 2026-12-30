@@ -3,7 +3,7 @@ import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 import { Layout } from './components/Layout';
 import { RouterProvider, useRouter } from './lib/router';
-import { buildFullTitle, type PageMeta } from './lib/seo';
+import { buildCanonicalUrl, buildFullTitle, type PageMeta } from './lib/seo';
 import { getPostBySlug } from './lib/posts';
 import { SITE } from './data/site';
 import { Home } from './pages/Home';
@@ -22,7 +22,7 @@ export function resolveRouteMeta(pathname: string): PageMeta {
   if (pathname === '/') {
     return {
       title: SITE.name,
-      description: SITE.tagline,
+      description: SITE.intro,
       path: '/',
       type: 'profile',
     };
@@ -50,6 +50,7 @@ export function resolveRouteMeta(pathname: string): PageMeta {
         description: post.summary || SITE.tagline,
         path: `/blog/${post.slug}`,
         type: 'article',
+        post,
       };
     }
   }
@@ -100,6 +101,7 @@ export function resolveRouteMeta(pathname: string): PageMeta {
     title: '404 — Page not found',
     description: 'The requested page does not exist.',
     path: '/404',
+    noindex: true,
   };
 }
 
@@ -109,6 +111,15 @@ const RouteView: React.FC = () => {
   useEffect(() => {
     const meta = resolveRouteMeta(pathname);
     document.title = buildFullTitle(meta.title);
+
+    const descEl = document.querySelector('meta[name="description"]');
+    if (descEl) {
+      descEl.setAttribute('content', meta.description);
+    }
+    const canonicalEl = document.querySelector('link[rel="canonical"]');
+    if (canonicalEl && !meta.noindex) {
+      canonicalEl.setAttribute('href', buildCanonicalUrl(meta.path));
+    }
   }, [pathname]);
 
   let page: React.ReactNode;

@@ -11,22 +11,40 @@ summary: >-
 draft: false
 ---
 
-Browser extensions add useful capabilities, but third-party extensions have historically requested broad permissions—often gaining read and write access to every website you visit by default. Google announced a set of 2021 platform and policy updates to tighten how Chrome extensions access user data.
+## The Backstory: Installing a Dark-Mode Extension Shouldn't Mean Giving It Your Bank Pages
 
-## Per-site data access controls
+Back in late 2020, installing almost any third-party Chrome extension came with an uncomfortable permission prompt: *"Read and change all your data on the websites you visit."* A simple color-picker or grammar helper ended up holding blanket read/write access to banking portals, webmail, and internal dashboards. Google's 2021 Chrome extension platform and policy update targeted that exact over-privilege problem.
 
-Previously, right-clicking an extension icon in Chrome's toolbar showed **This can read and change site data** with three options:
+## Why the Obvious Fix Fails
+
+Asking non-technical users to manually inspect `manifest.json` permissions—or trusting every extension developer not to monetize browsing telemetry—never worked in practice. Blanket `<all_urls>` access at install time meant one compromised extension update could silently harvest cookies or DOM data across every open tab.
+
+## Step 1: Move From Blanket Access to Per-Site Controls
+
+Previously, right-clicking an extension icon in Chrome's toolbar offered three options under **This can read and change site data**:
 
 - **When you click the extension**
 - **On this specific site**
-- **On all sites** (which most extensions claimed automatically upon install)
+- **On all sites** (claimed automatically by most extensions on install)
 
-Under Google's planned changes, Chrome shifts toward giving users explicit control over **which websites an extension can access**, saving per-domain preferences instead of silently granting blanket access across all sites by default.
+Under Google's 2021 changes, Chrome shifted toward letting users restrict **which websites an extension can access**, persisting per-domain preferences instead of granting silent all-site access by default.
 
-## Mandatory privacy disclosures and policy limits
+## Step 2: Pair Runtime Permissions With Store Privacy Policies
 
-Alongside runtime permission controls, Google updated Chrome Web Store developer policies (effective January 18, 2021):
+Alongside runtime host controls, Google rolled out Chrome Web Store developer policy updates (effective January 18, 2021):
 
-- **Privacy practice badges:** Every extension must publicly display clear, standardized summaries explaining what data it collects and how it is used.
-- **Usage restrictions:** Developers face tighter rules prohibiting secondary sale or unrelated use of collected browsing data.
-- **Enhanced Safe Browsing:** Additional download-time checks to flag potentially abusive or risky extensions before installation.
+1. **Privacy practice badges:** Extensions had to declare clearly what data they collect and how it is used.
+2. **Usage restrictions:** Tighter rules barred selling or repurposing collected browsing data for unrelated products.
+3. **Enhanced Safe Browsing:** Extra download-time checks to flag risky or abusive extensions before install.
+
+## The Twist
+
+Even with per-site toggles, users still tend to click "Allow" out of habit when an extension asks for broader host access—just like over-permissive OAuth scopes in web apps. Least privilege only works when the default stays narrow.
+
+## Payoff
+
+Shifting Chrome extensions toward explicit per-domain consent and mandatory privacy disclosures raised the bar against silent data harvesting—the same least-privilege principle we apply to [public API endpoints](/blog/hardening-public-contact-form-spring-boot) and [iOS Keychain storage](/blog/ios-avfoundation-audio-streaming-storekit2).
+
+## Try It Yourself
+
+Open `chrome://extensions` in your browser, click **Details** on any installed extension, and switch **Site access** from *On all sites* to *On click* or *On specific sites*.

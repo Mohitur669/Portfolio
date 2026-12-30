@@ -10,33 +10,42 @@ summary: >-
 draft: false
 ---
 
-With banking, work, and personal communication all happening online, basic operational security goes a long way toward preventing account takeovers. Here are five practical habits that significantly reduce your attack surface.
+## The Backstory: Most Account Takeovers Start With One Reused Password
 
-## 1. Enable Two-Factor Authentication (2FA)
+When banking, work email, and cloud consoles all sit behind web logins, attackers rarely need a zero-day exploit to break into personal accounts. Most compromises start with something far simpler: a leaked password from an old forum reused on a primary inbox, an unpatched device, or a convincing phishing link.
 
-Adding a second factor ensures that a leaked password alone is not enough to access your account. Even if an attacker obtains your credentials from a data breach or phishing site, they still need the one-time verification code.
+## Why the Obvious Fix Fails
 
-- Prefer an **authenticator app (TOTP)** or **hardware security key** over SMS OTPs where supported, since SMS can be vulnerable to SIM-swapping.
+Relying on "a clever password pattern I can remember across sites" fails the moment one third-party database leaks: automated credential-stuffing bots replay that password across dozens of services in seconds. Similarly, SMS-only 2FA is far weaker than people assume when SIM-swapping is cheap.
 
-## 2. Never reuse passwords across sites
+## Step 1: Enable Strong Two-Factor Authentication (2FA)
 
-Password reuse turns a single website breach into a compromise of every account you own via automated **credential stuffing**.
+Adding a second factor ensures a stolen password alone cannot unlock your account. Prefer an **authenticator app (TOTP)** or **hardware security key / passkey** over SMS OTPs whenever offered, since SMS can be intercepted via SIM-swapping.
 
-- Use a password manager to generate unique, random passwords (16+ characters with mixed character classes) for every service.
+## Step 2: Use Unique Passwords With a Password Manager
 
-## 3. Keep operating systems and apps updated
+Password reuse turns one minor site breach into a full account takeover via credential stuffing. Let a password manager generate unique, random passwords (16+ characters) for every service so a breach stays isolated to one site.
 
-Unpatched software is one of the easiest entry points for attackers. OS updates, browser patches, and firmware fixes close known vulnerabilities (CVEs) before they can be exploited at scale.
+## Step 3: Keep Operating Systems and Apps Patched
 
-- Enable automatic security updates on Windows, macOS, Linux, iOS, and Android.
+Unpatched software gives attackers reliable, publicly documented CVEs. Enable automatic security updates across macOS, Windows, Linux, iOS, Android, and browsers.
 
-## 4. Limit what you share publicly
+## Step 4: Limit Public Oversharing
 
-Oversharing real-time locations, travel plans, or workplace details on social media helps attackers craft convincing **social engineering** and spear-phishing pretexts—or know when you are away from home or traveling.
+Posting real-time travel plans, workplace details, or personal identifiers gives social engineers everything they need to craft believable spear-phishing pretexts.
 
-## 5. Verify URLs and watch for phishing
+## Step 5: Verify Domains Before Signing In
 
-Before entering credentials or payment details:
+Always inspect the exact domain name before typing credentials or card details, confirm HTTPS is active, and navigate directly to bookmarks instead of clicking urgent links in unsolicited messages.
 
-- Verify the exact domain name (watch for lookalike typosquatting domains) and confirm HTTPS is active.
-- Treat unsolicited links, urgent account-suspension notices, and unexpected attachments with skepticism—navigate directly to the service instead of clicking links in emails or messages.
+## The Twist
+
+Even with strong user habits, server-side engineering still carries half the burden: if an application doesn't pair user passwords with [composite rate limiting](/blog/composite-rate-limiting-bucket4j-aop) and [instant session revocation](/blog/redis-free-jwt-revocation-and-staged-signup), attackers can still hammer login endpoints at scale.
+
+## Payoff
+
+Five low-friction habits—TOTP/passkeys, unique passwords, auto-updates, minimal oversharing, and URL verification—eliminate the vast majority of opportunistic account takeovers.
+
+## Try It Yourself
+
+Check your primary email in a password manager's breach monitor (or Have I Been Pwned), rotate any reused password to a 16+ character random one, and upgrade SMS 2FA to TOTP on your most critical accounts.

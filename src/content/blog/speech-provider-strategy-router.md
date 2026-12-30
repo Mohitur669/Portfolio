@@ -16,7 +16,7 @@ summary: >-
 draft: false
 ---
 
-## The Problem and Constraints
+## The Backstory: Why Deleting History Broke Our First Quota Model
 
 In SpeakIT, text-to-speech synthesis is not powered by a single vendor. Different use cases require fundamentally different AI audio engines:
 
@@ -201,3 +201,7 @@ When a new calendar month begins, `sumCharactersUsed()` detects that `usage_mont
 ## What We Learned
 
 Decoupling display data from financial accounting is the single most important rule in SaaS architecture. By treating user-visible history rows as ephemeral logs while maintaining an append-only atomic ledger on the account record, we made our usage limits resilient to user tampering while keeping the voice integration codebase clean and modular.
+
+## Try It Yourself
+
+Audit any `COUNT(*)` or `SUM()` quota query in your own app: if users can delete the underlying rows, move the counter to an atomic write-forward column. For the full picture, see [dynamic runtime feature flags](/blog/multi-provider-tts-router-and-live-flags) and [528-voice rate-limited verification](/blog/automated-vapt-and-postman-load-testing).
