@@ -19,11 +19,16 @@ const lazyContentModules = import.meta.glob<MarkdownContentModule>('../content/b
 });
 
 const ssrHtmlBySlug = new Map<string, string>();
+const pendingHtmlLoads = new Map<string, Promise<string>>();
 
 export function registerSsrPostHtml(modules: Record<string, MarkdownContentModule>): void {
   for (const [path, mod] of Object.entries(modules)) {
     ssrHtmlBySlug.set(extractSlug(path), mod.html);
   }
+}
+
+export function getCachedPostHtml(slug: string): string {
+  return ssrHtmlBySlug.get(slug) ?? '';
 }
 
 function extractSlug(filePath: string): string {
@@ -81,12 +86,25 @@ export async function loadPostHtml(slug: string): Promise<string> {
   const cached = ssrHtmlBySlug.get(slug);
   if (cached) return cached;
 
+  const inflight = pendingHtmlLoads.get(slug);
+  if (inflight) return inflight;
+
   const entry = Object.entries(lazyContentModules).find(([path]) => extractSlug(path) === slug);
   if (!entry) return '';
 
-  const mod = await entry[1]();
-  ssrHtmlBySlug.set(slug, mod.html);
-  return mod.html;
+  const promise = entry[1]()
+    .then((mod) => {
+      ssrHtmlBySlug.set(slug, mod.html);
+      pendingHtmlLoads.delete(slug);
+      return mod.html;
+    })
+    .catch(() => {
+      pendingHtmlLoads.delete(slug);
+      return '';
+    });
+
+  pendingHtmlLoads.set(slug, promise);
+  return promise;
 }
 
 export function getAdjacentPosts(

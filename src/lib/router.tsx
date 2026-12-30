@@ -1,4 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { loadPostHtml } from './posts';
 
 interface RouterContextValue {
   pathname: string;
@@ -56,8 +57,23 @@ interface LinkProps extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
   to: string;
 }
 
-export const Link: React.FC<LinkProps> = ({ to, onClick, children, ...rest }) => {
+export const Link: React.FC<LinkProps> = ({
+  to,
+  onClick,
+  onMouseEnter,
+  onFocus,
+  onTouchStart,
+  children,
+  ...rest
+}) => {
   const { navigate } = useRouter();
+
+  const prefetchIfBlog = () => {
+    if (to.startsWith('/blog/')) {
+      const slug = normalizePath(to).slice('/blog/'.length);
+      if (slug) void loadPostHtml(slug);
+    }
+  };
 
   const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (onClick) onClick(e);
@@ -76,7 +92,23 @@ export const Link: React.FC<LinkProps> = ({ to, onClick, children, ...rest }) =>
   };
 
   return (
-    <a href={to} onClick={handleClick} {...rest}>
+    <a
+      href={to}
+      onClick={handleClick}
+      onMouseEnter={(e) => {
+        prefetchIfBlog();
+        onMouseEnter?.(e);
+      }}
+      onFocus={(e) => {
+        prefetchIfBlog();
+        onFocus?.(e);
+      }}
+      onTouchStart={(e) => {
+        prefetchIfBlog();
+        onTouchStart?.(e);
+      }}
+      {...rest}
+    >
       {children}
     </a>
   );
