@@ -6,6 +6,7 @@ import {
   getPostBySlug,
   getRelatedPosts,
   loadPostHtml,
+  prefetchPosts,
 } from '../lib/posts';
 import { Link } from '../lib/router';
 import { NotFound } from './NotFound';
@@ -46,6 +47,13 @@ export const BlogPost: React.FC<{ slug: string }> = ({ slug }) => {
 
   const { previous, next } = getAdjacentPosts(slug);
   const related = getRelatedPosts(slug, 3);
+
+  useEffect(() => {
+    const slugs = [previous?.slug, next?.slug, ...related.map((r) => r.slug)].filter(
+      (s): s is string => Boolean(s)
+    );
+    return prefetchPosts(slugs);
+  }, [slug]);
 
   return (
     <article className="space-y-5 pt-2">

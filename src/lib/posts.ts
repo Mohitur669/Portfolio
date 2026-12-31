@@ -107,6 +107,23 @@ export async function loadPostHtml(slug: string): Promise<string> {
   return promise;
 }
 
+export function prefetchPosts(slugs: string[]): () => void {
+  if (typeof window === 'undefined' || slugs.length === 0) return () => {};
+  const run = () => {
+    for (const slug of slugs) {
+      if (slug && !ssrHtmlBySlug.has(slug)) {
+        void loadPostHtml(slug);
+      }
+    }
+  };
+  if ('requestIdleCallback' in window) {
+    const id = window.requestIdleCallback(run, { timeout: 1000 });
+    return () => window.cancelIdleCallback(id);
+  }
+  const timer = setTimeout(run, 100);
+  return () => clearTimeout(timer);
+}
+
 export function getAdjacentPosts(
   slug: string,
   options?: { includeDrafts?: boolean }
