@@ -1,9 +1,9 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { SITE } from '../data/site';
 import { TIMELINE } from '../data/timeline';
 import { PROJECTS } from '../data/projects';
 import { SKILLS } from '../data/skills';
-import { getAllPosts } from '../lib/posts';
+import { getAllPosts, prefetchPosts } from '../lib/posts';
 import { Link } from '../lib/router';
 import { SocialIcon } from '../components/Icons';
 import { PostList } from '../components/PostList';
@@ -108,6 +108,10 @@ export const Home: React.FC = () => {
   const certificationEntries = TIMELINE.filter((e) => e.kind === 'certification');
   const featuredProjects = PROJECTS.filter((p) => p.featured).slice(0, 4);
   const latestPosts = getAllPosts().slice(0, 5);
+
+  useEffect(() => {
+    return prefetchPosts(latestPosts.map((p) => p.slug));
+  }, []);
 
   return (
     <div>

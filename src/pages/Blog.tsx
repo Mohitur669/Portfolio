@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { getAllPosts, formatPostDate } from '../lib/posts';
+import { getAllPosts, formatPostDate, prefetchPosts } from '../lib/posts';
 import { Link } from '../lib/router';
 
 const POSTS_PER_PAGE = 5;
@@ -26,6 +26,10 @@ export const Blog: React.FC = () => {
 
   const start = (page - 1) * POSTS_PER_PAGE;
   const visiblePosts = posts.slice(start, start + POSTS_PER_PAGE);
+
+  useEffect(() => {
+    return prefetchPosts(visiblePosts.map((p) => p.slug));
+  }, [page]);
 
   return (
     <div className="space-y-6 pt-2">
