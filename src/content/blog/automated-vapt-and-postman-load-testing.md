@@ -103,7 +103,19 @@ class SarvamRateLimiter:
 Three focused scripts cover the perimeter:
 - `bucket-protection.py`: Probes CDN URLs with scraper `User-Agent`s (`python-requests`, `curl`, `Wget`, `Scrapy`) vs. iOS/browser controls.
 - `ip-header-spoof-protection.py`: Sends forged `X-Forwarded-For`, `X-Real-IP`, `CF-Connecting-IP`, and `True-Client-IP` headers to confirm edge sanitization.
-- `log-security-auditor.py`: Streams Cloudflare HTTP CSVs for `.env`/`.git`/`actuator` probes, excludes reverse-DNS-verified search bots, and outputs dry-run `waf_rules.txt` and `cloudflare_list_import.csv` (requiring `--apply` to push via API).
+- `log-security-auditor.py`: Streams Cloudflare HTTP CSVs for `.env`/`.git`/`actuator` probes, excludes reverse-DNS-verified search bots, and outputs dry-run `waf_rules.txt` and `cloudflare_list_import.csv` (requiring `--apply` to push via API):
+
+```python
+# scripts/cloudflare-scan/log-security-auditor.py
+HIGH_RISK_PATH_PATTERNS = [
+    r"(^|/)\.env(?:[.\-_]|\b|$)",
+    r"(^|/)\.git(?:/|$)",
+    r"(^|/)\.aws(?:/|$)",
+    r"(^|/)\.ssh(?:/|$)",
+    r"(^|/)actuator/(?:env|heapdump|threaddump|configprops)",
+    r"(^|/)(?:database|dump|backup)[^/]*\.(?:sql|tar|gz|zip|bak)",
+]
+```
 
 ## The Twist
 

@@ -120,7 +120,19 @@ After locating the account, `AuthService` enforces three sequential guards befor
 
 ## Step 5: Invalidate Sessions and WebSockets on Logout
 
-When a user triggers `AuthService.logout(String username)`, `userRepository.incrementSessionVersion(username)` bumps the database `session_version`, `userSessionCacheService.evictSession(username)` clears the local Caffeine cache entry, and `webSocketConfig.notifyLogout(username)` closes any open WebSocket connections for that user immediately.
+When a user triggers `AuthService.logout(String username)`, `userRepository.incrementSessionVersion(username)` bumps the database `session_version`, `userSessionCacheService.evictSession(username)` clears the local Caffeine cache entry, and `webSocketConfig.notifyLogout(username)` closes any open WebSocket connections for that user immediately:
+
+```java
+// AuthService.java
+public void logout(String username) {
+    userRepository.incrementSessionVersion(username);
+    if (userSessionCacheService != null) {
+        userSessionCacheService.evictSession(username);
+    }
+    webSocketConfig.notifyLogout(username);
+    log.info("User {} logged out, session invalidated", username);
+}
+```
 
 ## Lessons & Trade-offs
 

@@ -89,11 +89,39 @@ The same toggle governs `getBulkParameters(List<String> names)`, which the Angul
 
 ## Step 4: Parse Booleans, Numbers, and Prices Defensively
 
-A bad string in a configuration table should never crash a live API endpoint with `NumberFormatException`. `SystemParameterService` wraps typed helpers (`getIntParameter`, `getLongParameter`, `getBooleanParameter`, `getPrice`, `getLivePrice`) in `try/catch` fallbacks. For boolean flags, `getBooleanParameter` normalizes `"Y"`, `"YES"`, `"TRUE"`, and `"1"` to `true`, and `"N"`, `"NO"`, `"FALSE"`, and `"0"` to `false` so human operators cannot break a toggle with inconsistent casing.
+A bad string in a configuration table should never crash a live API endpoint with `NumberFormatException`. `SystemParameterService` wraps typed helpers in `try/catch` fallbacks and normalizes `"Y"`, `"YES"`, `"TRUE"`, and `"1"` to `true` (and `"N"`, `"NO"`, `"FALSE"`, `"0"` to `false`):
+
+```java
+// SystemParameterService.java
+public boolean getBooleanParameter(String name, boolean defaultValue) {
+    String val = getParameter(name, String.valueOf(defaultValue));
+    if (val == null) return defaultValue;
+    String trimmed = val.trim();
+    if ("Y".equalsIgnoreCase(trimmed) || "YES".equalsIgnoreCase(trimmed)
+            || "TRUE".equalsIgnoreCase(trimmed) || "1".equals(trimmed)) return true;
+    if ("N".equalsIgnoreCase(trimmed) || "NO".equalsIgnoreCase(trimmed)
+            || "FALSE".equalsIgnoreCase(trimmed) || "0".equals(trimmed)) return false;
+    return Boolean.parseBoolean(trimmed);
+}
+```
 
 ## Step 5: Evict Both Caffeine and Spring Cache on Writes
 
-When an operator updates a value through `updateParameter(String name, String value, String updatedBy)` inside a `@Transactional` boundary, the service invalidates both `parameterCache.invalidate(name)` and Spring's `@CacheEvict(value = CACHE_NAME, key = "#name")`, stamping `updatedBy` on the `SystemParameter` row for auditability.
+When an operator updates a value through `updateParameter(String name, String value, String updatedBy)` inside a `@Transactional` boundary, the service invalidates both `parameterCache` and Spring's `@CacheEvict`:
+
+```java
+// SystemParameterService.java
+@Transactional
+@CacheEvict(value = CACHE_NAME, key = "#name")
+public void updateParameter(String name, String value, String updatedBy) {
+    if (name != null) parameterCache.invalidate(name);
+    SystemParameter param = repository.findById(name)
+            .orElse(SystemParameter.builder().parameterName(name).build());
+    param.setParameterValue(value);
+    param.setUpdatedBy(updatedBy);
+    repository.save(param);
+}
+```
 
 ## Lessons & Trade-offs
 

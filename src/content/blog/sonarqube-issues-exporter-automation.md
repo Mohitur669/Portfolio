@@ -43,15 +43,57 @@ That precedence rule ensures local runs work out of the box with `backend/.env`,
 
 ## Step 2: Validate Dependencies and Configure Retry Backoff
 
-Before hitting the API, the script checks for `requests`, `pandas`, and `openpyxl`—printing `pip install -r scripts/sonarqube/requirements.txt` if anything is missing so teammates never stare at raw `ModuleNotFoundError` traces. It mounts `urllib3.util.Retry` onto an `HTTPAdapter` so transient 5xx responses or rate limits during large paginated fetches retry automatically instead of dropping partial results.
+Before hitting the API, the script checks for `requests`, `pandas`, and `openpyxl`, and mounts `urllib3.util.Retry` onto an `HTTPAdapter` so transient 5xx or `429` responses during large paginated fetches retry automatically:
+
+```python
+# scripts/sonarqube/sonar-issues-export.py
+session = requests.Session()
+retry_strategy = Retry(
+    total=3,
+    backoff_factor=1,
+    status_forcelist=[429, 500, 502, 503, 504],
+    allowed_methods=["GET"]
+)
+adapter = HTTPAdapter(max_retries=retry_strategy)
+session.mount("http://", adapter)
+session.mount("https://", adapter)
+```
 
 ## Step 3: Stream Paginated Issues and Flatten Nested JSON
 
-SonarQube's `/api/issues/search` endpoint returns nested structures (`textRange`, `flows`, `tags`, `impacts`, `effort`) that are awkward to analyze raw. `sonar-issues-export.py` pages through issues with optional `tqdm` progress bars, flattens nested attributes into clean columns, and writes timestamped diagnostics to `reports/sonarqube/logs/sonar-export-<timestamp>.log` alongside stdout.
+SonarQube's `/api/issues/search` endpoint returns nested structures (`textRange`, `flows`, `tags`, `impacts`, `effort`). `flatten_issue` extracts and flattens those attributes into clean tabular columns:
+
+```python
+# scripts/sonarqube/sonar-issues-export.py
+def flatten_issue(issue, pull_request=None):
+    text_range = issue.get('textRange', {})
+    tags = issue.get('tags', [])
+    flows = issue.get('flows', [])
+    return {
+        'pullRequest': f"PR #{pull_request}" if pull_request else "Main",
+        'key': issue.get('key'),
+        'rule': issue.get('rule'),
+        'severity': issue.get('severity'),
+        'component': issue.get('component'),
+        'line': issue.get('line') or text_range.get('startLine'),
+        'tags': ', '.join(tags) if isinstance(tags, list) else str(tags or ''),
+        'flows': sum(len(f.get('locations', [])) for f in flows if isinstance(f, dict)),
+    }
+```
 
 ## Step 4: Emit Triage-Ready Excel Workbooks and CSVs
 
-By default, the script writes `reports/sonarqube/sonarqube-issues.xlsx` (or `.csv` via CLI flags) using `pandas` and `openpyxl`, producing a repeatable audit workbook that teams can filter by severity, rule key, or file path during sprint cleanup.
+`write_chunk_to_csv` appends normalized chunks incrementally to keep memory flat before converting to `reports/sonarqube/sonarqube-issues.xlsx`:
+
+```python
+# scripts/sonarqube/sonar-issues-export.py
+def write_chunk_to_csv(csv_file, issue_rows, mode='a'):
+    if not issue_rows:
+        return
+    df_chunk = pd.DataFrame(issue_rows)
+    header = (mode == 'w' or not os.path.exists(csv_file))
+    df_chunk.to_csv(csv_file, mode=mode, header=header, index=False, encoding='utf-8')
+```
 
 ## Lessons & Trade-offs
 

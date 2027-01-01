@@ -59,7 +59,17 @@ PostgreSQL COMMIT?
 
 **Goal:** Ensure a stolen or left-open browser session cannot wipe an account silently.
 
-`AccountMaintenanceService.deleteAccount(String username, DeleteAccountRequest request)` requires a non-blank password and verifies `passwordEncoder.matches(request.getPassword(), user.getPassword())` before touching any table.
+`AccountMaintenanceService.deleteAccount(String username, DeleteAccountRequest request)` requires a non-blank password and verifies it against the stored hash before touching any table:
+
+```java
+// backend/src/main/java/com/speakit/user/service/AccountMaintenanceService.java
+if (request == null || request.getPassword() == null || request.getPassword().isBlank()) {
+    throw new BadCredentialsException("Password confirmation is required");
+}
+if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
+    throw new BadCredentialsException("Invalid password confirmation");
+}
+```
 
 ### Step 2: Collect Every R2 Storage Target (Including Soft-Deleted Rows)
 
@@ -85,9 +95,19 @@ for (StorageObjectProjection obj : safeList(
 
 **Goal:** Preserve accounting integrity while erasing personal identity.
 
-Inside `@Transactional`, `AccountMaintenanceService` executes two distinct sweeps:
-1. **Anonymize:** `paymentRepository.anonymizePaymentsByUserId(userId)`, `subscriptionRepository.anonymizeSubscriptionsByUserId(userId)`, and `logBackupAuditRepository.disassociateUserFromAudits(userId)`.
-2. **Hard-delete:** `userAvatarHistoryRepository`, `ttsHistoryRepository`, `liveSessionTurnRepository`, `speechToTextRequestRepository`, `otpVerificationRepository`, `pendingRegistrationRepository` (from [Post 02](/blog/redis-free-jwt-revocation-and-staged-signup)), and finally `userRepository.hardDeleteById(userId)`.
+Inside `@Transactional`, `AccountMaintenanceService` anonymizes financial/audit tables first, then hard-deletes all PII and media tables before deleting `users`:
+
+```java
+// backend/src/main/java/com/speakit/user/service/AccountMaintenanceService.java
+if (paymentRepository != null) paymentRepository.anonymizePaymentsByUserId(userId);
+if (subscriptionRepository != null) subscriptionRepository.anonymizeSubscriptionsByUserId(userId);
+if (logBackupAuditRepository != null) logBackupAuditRepository.disassociateUserFromAudits(userId);
+
+userAvatarHistoryRepository.hardDeleteAllByUserId(userId);
+ttsHistoryRepository.hardDeleteAllByUserId(userId);
+// ... hard-delete liveSessionTurn, stt, otpVerification, pendingRegistration
+userRepository.hardDeleteById(userId);
+```
 
 ### Step 4: Defer 16-Way Concurrent R2 Cleanup Until `afterCommit()`
 

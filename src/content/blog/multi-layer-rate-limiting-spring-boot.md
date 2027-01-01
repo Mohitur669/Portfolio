@@ -21,7 +21,16 @@ To defend against both abuse and collateral damage, we built `RateLimitAspect.ja
 
 ## Step 1: Declare Traffic Profiles With `@RateLimited`
 
-Rather than scattering Bucket4j boilerplate across controllers, endpoints declare their policy with a single annotation—`@RateLimited(action = RateLimitAction.AUTH)` (or `PUBLIC`, `OTP_VERIFY`, `OTP_RESEND`, `PASSWORD_RESET`, `TTS`, `STT`, `PING`, `LIVE_PARAM`). Keeping rate limiting declarative ensures limits execute uniformly before any controller logic or database transaction begins.
+Rather than scattering Bucket4j boilerplate across controllers, endpoints declare their policy with a single annotation (`AUTH`, `PUBLIC`, `OTP_VERIFY`, `OTP_RESEND`, `PASSWORD_RESET`, `TTS`, `STT`, `PING`, `LIVE_PARAM`):
+
+```java
+// RateLimited.java
+@Target(ElementType.METHOD)
+@Retention(RetentionPolicy.RUNTIME)
+public @interface RateLimited {
+    RateLimitAction action() default RateLimitAction.PUBLIC;
+}
+```
 
 ## Step 2: Extract Multiple Signals per Action in `RateLimitAspect.java`
 
@@ -79,7 +88,20 @@ Notice how each action adapts to its threat model:
 
 ## Step 3: Hash PII Keys Before Storing Buckets in Caffeine
 
-Storing plaintext emails or phone numbers as cache keys creates unnecessary PII exposure in heap dumps and warning logs. `RateLimitAspect.java` normalizes identifiers (`toLowerCase().trim()`) and hashes them with SHA-256 (`Base64.getUrlEncoder().withoutPadding()`) before building keys like `AUTH_USER_<hash>` and `OTP_VERIFY_EMAIL_<hash>`.
+Storing plaintext emails or phone numbers as cache keys creates unnecessary PII exposure in heap dumps and warning logs. `RateLimitAspect.java` normalizes identifiers (`toLowerCase().trim()`) and hashes them with SHA-256 (`Base64.getUrlEncoder().withoutPadding()`) before building keys like `AUTH_USER_<hash>`:
+
+```java
+// RateLimitAspect.java
+private String hashString(String input) {
+    try {
+        MessageDigest digest = MessageDigest.getInstance("SHA-256");
+        byte[] hash = digest.digest(input.getBytes(StandardCharsets.UTF_8));
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(hash);
+    } catch (NoSuchAlgorithmException e) {
+        return String.valueOf(input.hashCode()); // Fallback
+    }
+}
+```
 
 ## Step 4: Probe Token Buckets Atomically and Return Wait Times
 

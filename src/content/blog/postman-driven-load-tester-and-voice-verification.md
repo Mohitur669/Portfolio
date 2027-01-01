@@ -62,7 +62,19 @@ Holding the lock with a `1.15s` minimum interval (~52 req/min) across submission
 
 ## Step 3: Seed and Clean Up Test Users Without `psql` (`manage-users.py`)
 
-Both suites require disposable or role-scoped test accounts. `scripts/speakit-application/manage-users.py` parses `SPRING_DATASOURCE_URL` from `backend/.env` (`jdbc:postgresql://host:port/database`), hashes passwords with `bcrypt`, and seeds or cleans up test users directly via `psycopg` without requiring a local `psql` binary.
+Both suites require disposable or role-scoped test accounts. `scripts/speakit-application/manage-users.py` parses `SPRING_DATASOURCE_URL` from `backend/.env`, hashes passwords with `bcrypt`, and manages test users directly via `psycopg` without requiring a local `psql` binary:
+
+```python
+# scripts/speakit-application/manage-users.py
+def parse_jdbc_url(jdbc_url):
+    match = re.match(r'jdbc:postgresql://([^/:]+)(?::(\d+))?/([^?]+)', jdbc_url)
+    if not match:
+        sys.exit(1)
+    host = match.group(1)
+    port = match.group(2) or '5432'
+    dbname = match.group(3).split('?')[0]
+    return host, port, dbname
+```
 
 ## Lessons & Trade-offs
 

@@ -48,7 +48,16 @@ Bucket4j tryConsumeAndReturnRemaining(1)
 
 **Goal:** Keep rate-limit policy declarative on controller methods rather than duplicating bucket code inside business services.
 
-Controllers annotate each endpoint with its traffic profile: `@RateLimited(action = RateLimitAction.AUTH)`, `OTP_VERIFY`, `OTP_RESEND`, `PASSWORD_RESET`, `PUBLIC`, `TTS`, `STT`, `PING`, or `LIVE_PARAM`.
+Controllers annotate each endpoint with its traffic profile using `@RateLimited`:
+
+```java
+// backend/src/main/java/com/speakit/shared/aspect/RateLimited.java
+@Target(ElementType.METHOD)
+@Retention(RetentionPolicy.RUNTIME)
+public @interface RateLimited {
+    RateLimitAction action() default RateLimitAction.PUBLIC;
+}
+```
 
 **Why it works:** The aspect runs *before* `@Transactional` service methods or validation-heavy bodies, rejecting floods at the edge of the controller layer.
 
@@ -90,7 +99,20 @@ Notice how `TTS` and `STT` reuse the `userId` attribute attached earlier by the 
 
 **Goal:** Prevent plaintext emails, usernames, or phone numbers from sitting in memory or appearing in rate-limit logs.
 
-`RateLimitAspect` normalizes identifiers (`toLowerCase().trim()`) and hashes them via `MessageDigest.getInstance("SHA-256")` + URL-safe Base64 before building keys like `AUTH_USER_<hash>` and `PUB_EMAIL_<hash>`.
+`RateLimitAspect` normalizes identifiers (`toLowerCase().trim()`) and hashes them via `MessageDigest.getInstance("SHA-256")` + URL-safe Base64 before building keys like `AUTH_USER_<hash>` and `PUB_EMAIL_<hash>`:
+
+```java
+// backend/src/main/java/com/speakit/shared/aspect/RateLimitAspect.java
+private String hashString(String input) {
+    try {
+        MessageDigest digest = MessageDigest.getInstance("SHA-256");
+        byte[] hash = digest.digest(input.getBytes(StandardCharsets.UTF_8));
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(hash);
+    } catch (NoSuchAlgorithmException e) {
+        return String.valueOf(input.hashCode()); // Fallback
+    }
+}
+```
 
 > **Gotcha:** Always normalize (`toLowerCase().trim()`) *before* hashing. Otherwise `Alice@example.com` and `alice@example.com` land in two separate buckets.
 
@@ -120,7 +142,15 @@ private void checkBucket(String key, RateLimitAction action) {
 
 **Goal:** Stop automated spam that stays *below* rate-limit thresholds.
 
-On `POST /api/contact`, `ContactController` layers an atomic 5-minute `X-Request-ID` replay cache (`Caffeine`), while `ContactService` silently drops filled honeypot fields (`request.getWebsite()`), deduplicates `SHA-256(email|message)` bursts, and hashes visitor IPs before persistence.
+On `POST /api/contact`, `ContactController` layers an atomic 5-minute `X-Request-ID` replay cache (`Caffeine`), while `ContactService` silently drops filled honeypot fields (`request.getWebsite()`), deduplicates `SHA-256(email|message)` bursts, and hashes visitor IPs before persistence:
+
+```java
+// backend/src/main/java/com/speakit/contact/controller/ContactController.java
+if (requestIds.asMap().putIfAbsent(requestId, Boolean.TRUE) != null) {
+    log.warn("Replay detected for RequestId: {}. Blocking duplicate execution.", requestId);
+    return ResponseEntity.ok(Map.of("message", "Your message has been received."));
+}
+```
 
 ## The Twist
 

@@ -73,11 +73,32 @@ def update_package_json(pkg, target):
 
 ## Step 3: Gate Every Bump With Install, Build, and Tests
 
-Automation without a rollback gate is worse than manual editing. `process_package_fix` runs `npm install` followed by `npm run build && npm test -- --watch=false` inside `frontend/`. If either step exits non-zero, it immediately executes `git checkout package.json package-lock.json` and skips that package, leaving the branch clean.
+Automation without a rollback gate is worse than manual editing. `process_package_fix` runs `npm install` followed by `npm run build && npm test -- --watch=false` inside `frontend/`. If either step exits non-zero, it immediately executes `git checkout package.json package-lock.json` and skips that package, leaving the branch clean:
+
+```python
+# scripts/dependabot-vapt/auto-fix-npm.py
+if not run_cmd("npm install", cwd="frontend"):
+    print(f"Skipping {pkg} due to install failure.")
+    run_cmd("git checkout package.json", cwd="frontend")
+    return False
+
+if not run_cmd("npm run build && npm test -- --watch=false", cwd="frontend"):
+    print(f"Skipping {pkg} due to test/build failure.")
+    run_cmd("git checkout package.json package-lock.json", cwd="frontend")
+    return False
+```
 
 ## Step 4: Route Maven CVEs Through the Agentic `mvn test` Gate
 
-Backend vulnerabilities in `pom.xml` (such as Spring Boot starters or transitive Netty/Jackson advisories) stay in `agent-queue.json`. Those items are resolved via explicit `pom.xml` version or BOM updates and must pass `mvn clean compile test` before any diff is committed.
+Backend vulnerabilities in `pom.xml` (such as Spring Boot starters or transitive Netty/Jackson advisories) stay in `agent-queue.json`. `fix-alerts.py` auto-detects the verification command for Maven/frontend repos and gates every AI-assisted patch before committing:
+
+```python
+# scripts/dependabot-vapt/fix-alerts.py
+if os.path.exists("frontend/package.json"):
+    verify_cmd = "npm --prefix frontend ci && npm --prefix frontend run build && npm --prefix frontend test -- --watch=false"
+elif os.path.exists("pom.xml"):
+    verify_cmd = "./mvnw -B verify"
+```
 
 ## Lessons & Trade-offs
 

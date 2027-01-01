@@ -78,15 +78,28 @@ def get_npm_groups(queue):
 
 ## Step 2: Apply Deterministic Fixes With Automatic Rollback
 
-For each grouped package, `process_package_fix` writes the target version into `frontend/package.json`, regenerates `package-lock.json` via `npm install`, and executes `npm run build && npm test -- --watch=false`. Any non-zero exit code triggers `git checkout package.json package-lock.json` immediately, ensuring broken upgrades never pollute the repository.
+For each grouped package, `process_package_fix` writes the target version into `frontend/package.json`, regenerates `package-lock.json` via `npm install`, and executes `npm run build && npm test -- --watch=false`. Any non-zero exit code triggers `git checkout` immediately:
+
+```python
+# scripts/dependabot-vapt/auto-fix-npm.py
+if not run_cmd("npm run build && npm test -- --watch=false", cwd="frontend"):
+    print(f"Skipping {pkg} due to test/build failure.")
+    run_cmd("git checkout package.json package-lock.json", cwd="frontend")
+    return False
+```
 
 ## Step 3: Route CodeQL SAST and Maven Alerts to `fix-alerts.py`
 
-Static analysis findings from CodeQL—such as taint-analysis warnings requiring `voiceId.matches("^[a-zA-Z0-9_-]+$")` validation in `TtsController.java`—and breaking Maven upgrades in `pom.xml` cannot be fixed by JSON overrides. `fix-alerts.py` feeds self-contained remediation briefs to an AI agent CLI under three strict guardrails:
+Static analysis findings from CodeQL—such as taint-analysis warnings requiring `voiceId.matches("^[a-zA-Z0-9_-]+$")` validation in `TtsController.java`—and breaking Maven upgrades in `pom.xml` cannot be fixed by JSON overrides. `fix-alerts.py` feeds self-contained remediation briefs to an AI agent CLI gated by `VERIFY_CMD`:
 
-1. Preserve existing REST endpoint contracts and response schemas.
-2. Add explicit input validation or dependency upgrades with clean error handling.
-3. Require `mvn test` to pass before keeping any diff.
+```python
+# scripts/dependabot-vapt/fix-alerts.py
+agent_cmd = os.environ.get("AGENT_CMD", "agy")
+report_dir = os.environ.get("REPORT_DIR", "reports/dependabot-vapt")
+queue_file = os.path.join(report_dir, "agent-queue.json")
+if os.path.exists("pom.xml"):
+    verify_cmd = "./mvnw -B verify"
+```
 
 ## Lessons & Trade-offs
 

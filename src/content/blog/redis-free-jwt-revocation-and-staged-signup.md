@@ -76,7 +76,23 @@ Next, `AuthService` generates an OTP via `UserService.generateSecureOtp()`, hash
 
 **Goal:** Let users sign in with username, email, or phone number without duplicating auth logic.
 
-`AuthService.login(AuthRequest)` chains `Optional.or(...)` across `UserRepository` lookups (including normalized 7–15 digit phone variants), then enforces three sequential gates: `user.isActive()`, `"ACTIVE".equals(user.getAccountStatus()) && user.isEmailVerified()`, and `passwordEncoder.matches(...)`.
+`AuthService.login(AuthRequest)` chains `Optional.or(...)` across `UserRepository` lookups (including normalized 7–15 digit phone variants), then enforces `user.isActive()`, `emailVerified`, and `passwordEncoder.matches(...)`:
+
+```java
+// backend/src/main/java/com/speakit/auth/service/AuthService.java
+var user = userRepository.findByUsername(sanitizedIdentifier)
+        .or(() -> userRepository.findByEmail(sanitizedIdentifier))
+        .or(() -> userRepository.findByPhoneNumber(rawIdentifier))
+        .or(() -> {
+            if (digitsOnly.length() >= 7 && digitsOnly.length() <= 15) {
+                return userRepository.findByPhoneNumber("+" + digitsOnly)
+                        .or(() -> userRepository.findByPhoneNumber(digitsOnly))
+                        .or(() -> userRepository.findByPhoneNumberSuffix(digitsOnly));
+            }
+            return Optional.empty();
+        })
+        .orElseThrow(() -> new BadCredentialsException("Bad credentials"));
+```
 
 ### Step 3: Stamp `sessionVersion` Into Every JWT
 

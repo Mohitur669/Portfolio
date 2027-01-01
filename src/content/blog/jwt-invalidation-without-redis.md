@@ -75,7 +75,26 @@ public void evictSession(String username) {
 
 ## Step 3: Extract Tokens From `Authorization` Headers or `HttpOnly` Cookies
 
-SpeakIT serves both an Angular SPA (which prefers `HttpOnly` cookies to avoid `localStorage` XSS exposure) and a native iOS client (which sends `Authorization: Bearer <token>`). In `JwtAuthenticationFilter.java`, `extractToken(HttpServletRequest)` checks the `Authorization` header first and falls back to the `speakit_auth` cookie (`AUTH_COOKIE_NAME`), while skipping public routes (`/api/auth/login`, `/api/auth/register`, `/api/contact`, `/ws/`).
+SpeakIT serves both an Angular SPA (which prefers `HttpOnly` cookies to avoid `localStorage` XSS exposure) and a native iOS client (which sends `Authorization: Bearer <token>`). In `JwtAuthenticationFilter.java`, `extractToken(HttpServletRequest)` checks the `Authorization` header first and falls back to the `speakit_auth` cookie (`AUTH_COOKIE_NAME`):
+
+```java
+// JwtAuthenticationFilter.java
+private static String extractToken(HttpServletRequest request) {
+    String authHeader = request.getHeader("Authorization");
+    if (authHeader != null && authHeader.startsWith("Bearer ")) {
+        return authHeader.substring(7);
+    }
+    Cookie[] cookies = request.getCookies();
+    if (cookies != null) {
+        for (Cookie cookie : cookies) {
+            if (AUTH_COOKIE_NAME.equals(cookie.getName()) && cookie.getValue() != null && !cookie.getValue().isBlank()) {
+                return cookie.getValue();
+            }
+        }
+    }
+    return null;
+}
+```
 
 ## Step 4: Verify `sessionVersion` With a Stale-Cache Fallback
 
@@ -103,7 +122,18 @@ Before passing control down the filter chain, `JwtAuthenticationFilter` also blo
 
 ## Step 5: Increment and Evict on Logout or Password Reset
 
-When a user logs out or resets their password, `userRepository.incrementSessionVersion(username)` bumps `users.session_version` atomically in SQL, and `userSessionCacheService.evictSession(username)` drops the Caffeine entry immediately. Every older JWT becomes invalid on its very next request.
+When a user logs out or resets their password, `userRepository.incrementSessionVersion(username)` bumps `users.session_version` atomically in SQL, and `userSessionCacheService.evictSession(username)` drops the Caffeine entry immediately:
+
+```java
+// AuthService.java
+public void logout(String username) {
+    userRepository.incrementSessionVersion(username);
+    if (userSessionCacheService != null) {
+        userSessionCacheService.evictSession(username);
+    }
+    webSocketConfig.notifyLogout(username);
+}
+```
 
 ## Lessons & Trade-offs
 

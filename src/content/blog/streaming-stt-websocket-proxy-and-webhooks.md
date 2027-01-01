@@ -49,7 +49,21 @@ Browser Mic          LiveSttWebSocketHandler            Sarvam Live STT
 
 **Goal:** Enforce token auth, `PRO+` entitlement, and monthly character quotas before opening any upstream socket.
 
-In `LiveSttWebSocketHandler.afterConnectionEstablished(...)`, `WebSocketAuthHelper` validates the short-lived `WSTicketService` ticket or JWT. Free-tier accounts are closed immediately (`CloseStatus.POLICY_VIOLATION`), `SubscriptionService` validates `hasSpeechToText(...)` and monthly character quota, and `"translate"` mode enforces `PRO_PLUS` rank or higher.
+In `LiveSttWebSocketHandler.afterConnectionEstablished(...)`, `WebSocketAuthHelper` validates the short-lived `WSTicketService` ticket or JWT, and `PlanType.FREE` accounts are rejected before any upstream socket opens:
+
+```java
+// backend/src/main/java/com/speakit/stt/websocket/LiveSttWebSocketHandler.java
+WebSocketAuthHelper.AuthResult auth = webSocketAuthHelper.authenticate(query);
+if (!auth.isAuthenticated()) {
+    session.close(CloseStatus.POLICY_VIOLATION.withReason("User account inactive"));
+    return;
+}
+User user = auth.user();
+if (user.getPlanType() == null || user.getPlanType() == PlanType.FREE) {
+    session.close(CloseStatus.POLICY_VIOLATION.withReason("Live Transcription requires a Pro plan or higher"));
+    return;
+}
+```
 
 ### Step 2: Buffer Early Audio Frames in `LiveSessionContext`
 
@@ -80,7 +94,17 @@ While `upstreamConnecting` is `true`, incoming binary chunks queue into `pending
 
 **Goal:** Block accidental retry bursts on `POST /api/stt/transcribe` and prevent unauthorized ElevenLabs fallback.
 
-For uploaded audio files, `SttService` writes to a UUID-scoped temp file, hashes `userId` + the first 1 MB of audio into a 5-minute Caffeine `messageFingerprints` cache (`maximumSize(50_000)`), and checks `isElevenLabsAllowed(...)` before allowing ElevenLabs as primary or fallback provider—guaranteeing temp-file deletion inside `finally`.
+For uploaded audio files, `SttService` writes to a UUID-scoped temp file, hashes `userId` + the first 1 MB of audio into a 5-minute Caffeine `messageFingerprints` cache (`maximumSize(50_000)`), and checks `isElevenLabsAllowed(...)` before allowing ElevenLabs as primary or fallback provider:
+
+```java
+// backend/src/main/java/com/speakit/stt/service/SttService.java
+String fingerprint = generateFileFingerprint(audioFile, userId);
+Long previousTime = messageFingerprints.getIfPresent(fingerprint);
+if (previousTime != null && (now - previousTime < dedupeWindow)) {
+    throw new SttException("Duplicate request. Please wait before transcribing the same file again.");
+}
+messageFingerprints.put(fingerprint, now);
+```
 
 ### Step 4: Verify Webhook HMAC Signatures *Before* Touching PostgreSQL
 
@@ -108,7 +132,18 @@ if (!isValid) {
 
 **Goal:** Guarantee at-least-once Razorpay retries and concurrent deliveries execute business logic at most once.
 
-After signature verification, `WebhookService` derives a deterministic `eventId` and checks `WebhookEventRepository.findByEventId(eventId)`: if `status == WebhookEventStatus.PROCESSED`, it logs and returns `200 OK` immediately so the gateway stops retrying. Paired with commit `c58d505`, verified payments can also generate branded Apache PDFBox receipts (`PaymentReceiptPdfService`) emailed via Resend attachments.
+After signature verification, `WebhookService` derives a deterministic `eventId` and checks `WebhookEventRepository.findByEventId(eventId)`:
+
+```java
+// backend/src/main/java/com/speakit/billing/service/WebhookService.java
+WebhookEvent event = webhookEventRepository.findByEventId(eventId).orElse(null);
+if (event != null && event.getStatus() == WebhookEventStatus.PROCESSED) {
+    log.info("Duplicate Webhook event {} received, skipping", eventId);
+    return;
+}
+```
+
+If `status == WebhookEventStatus.PROCESSED`, it logs and returns `200 OK` immediately so the gateway stops retrying. Paired with commit `c58d505`, verified payments can also generate branded Apache PDFBox receipts (`PaymentReceiptPdfService`) emailed via Resend attachments.
 
 ## The Twist
 
