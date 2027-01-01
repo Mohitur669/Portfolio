@@ -85,7 +85,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
             })}
           </nav>
 
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-baseline gap-3 shrink-0">
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
@@ -93,9 +93,9 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
               onFocus={() => void loadSearchContext()}
               aria-label="Search"
               title={`Search (${shortcutHint})`}
-              className="inline-flex items-center justify-center text-muted hover:text-ink"
+              className="inline-flex items-center justify-center self-center text-muted hover:text-ink leading-none"
             >
-              <SearchIcon className="w-4 h-4" />
+              <SearchIcon className="w-3.5 h-3.5" />
             </button>
             <a
               href={SITE.resumeUrl}
