@@ -13,8 +13,8 @@ export const Now: React.FC = () => {
       </header>
 
       <div className="space-y-4 border-t border-border pt-4">
-        {NOW.items.map((item) => (
-          <section key={item.heading}>
+        {NOW.items.map((item, idx) => (
+          <section key={item.heading} id={`now-${idx}`} className="scroll-mt-16">
             <h2 className="font-semibold">{item.heading}</h2>
             <p className="mt-0.5 text-muted">{item.body}</p>
           </section>
