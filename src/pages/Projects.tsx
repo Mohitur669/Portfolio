@@ -12,7 +12,7 @@ export const Projects: React.FC = () => {
 
       <ul className="space-y-5 border-t border-border pt-4">
         {PROJECTS.map((project) => (
-          <li key={project.id} className="space-y-1">
+          <li key={project.id} id={`project-${project.id}`} className="space-y-1 scroll-mt-16">
             <div className="flex flex-wrap items-baseline gap-x-2">
               <h2 className="font-semibold text-ink">{project.name}</h2>
               {project.links?.map((link) => (

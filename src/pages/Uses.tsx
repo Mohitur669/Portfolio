@@ -10,9 +10,11 @@ export const Uses: React.FC = () => {
       </header>
 
       <div className="space-y-6 border-t border-border pt-4">
-        {USES.map((group) => (
-          <section key={group.category}>
-            <h2 className="font-semibold border-b border-border pb-0.5 mb-2">{group.category}</h2>
+        {USES.map((group) => {
+          const id = `uses-${group.category.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
+          return (
+            <section key={group.category} id={id} className="scroll-mt-16">
+              <h2 className="font-semibold border-b border-border pb-0.5 mb-2">{group.category}</h2>
             <ul className="space-y-1.5">
               {group.items.map((item) => (
                 <li key={item.name}>
@@ -28,7 +30,8 @@ export const Uses: React.FC = () => {
               ))}
             </ul>
           </section>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

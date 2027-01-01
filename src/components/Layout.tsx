@@ -1,7 +1,10 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useRouter } from '../lib/router';
 import { useTheme } from '../context/ThemeContext';
 import { SITE } from '../data/site';
+import { loadSearchContext } from '../lib/search-loader';
+import { SearchIcon } from './Icons';
+import { SearchPalette } from './SearchPalette';
 
 const NAV_ITEMS = [
   { label: 'home', to: '/' },
@@ -16,6 +19,39 @@ const NAV_ITEMS = [
 export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { pathname } = useRouter();
   const { resolvedTheme, toggleTheme } = useTheme();
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [shortcutHint, setShortcutHint] = useState('Ctrl+K');
+
+  useEffect(() => {
+    const isMac = /mac/i.test(navigator.platform || navigator.userAgent);
+    setShortcutHint(isMac ? '⌘K' : 'Ctrl+K');
+  }, []);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setSearchOpen((prev) => !prev);
+        return;
+      }
+      if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        const target = e.target as HTMLElement | null;
+        const tag = target?.tagName;
+        if (
+          tag === 'INPUT' ||
+          tag === 'TEXTAREA' ||
+          tag === 'SELECT' ||
+          target?.isContentEditable
+        ) {
+          return;
+        }
+        e.preventDefault();
+        setSearchOpen(true);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -49,7 +85,18 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
             })}
           </nav>
 
-          <div className="flex items-baseline gap-3 shrink-0">
+          <div className="flex items-center gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={() => setSearchOpen(true)}
+              onMouseEnter={() => void loadSearchContext()}
+              onFocus={() => void loadSearchContext()}
+              aria-label="Search"
+              title={`Search (${shortcutHint})`}
+              className="inline-flex items-center justify-center text-muted hover:text-ink"
+            >
+              <SearchIcon className="w-4 h-4" />
+            </button>
             <a
               href={SITE.resumeUrl}
               target="_blank"
@@ -89,6 +136,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
           <Link to="/about" className="text-muted">contact</Link>
         </div>
       </footer>
+      <SearchPalette open={searchOpen} onClose={() => setSearchOpen(false)} />
     </div>
   );
 };
