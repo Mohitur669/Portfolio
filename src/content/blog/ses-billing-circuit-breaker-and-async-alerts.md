@@ -44,7 +44,19 @@ Rate limiting at the application layer is our first line of defense, but FinOps 
 
 1. **AWS Budgets (`us-east-1`):** Continuously monitors monthly SES spend against a configured monthly spend ceiling.
 2. **Amazon SNS (`us-east-1`):** When projected or actual spend crosses the threshold, Budgets publishes an event to `SES-Billing-Circuit-Breaker-Topic`.
-3. **AWS Lambda (`us-east-1`):** Subscribed to the SNS topic, a lightweight Python Lambda calls `ses.update_account_sending_enabled(Enabled=False)` targeting our production region (`ap-south-1`).
+3. **AWS Lambda (`us-east-1`):** Subscribed to the SNS topic, a Python Lambda disables account-wide sending in our production region (`ap-south-1`):
+
+```python
+# Illustrative Lambda handler (not from SpeakIt repo)
+import boto3
+
+def lambda_handler(event, context):
+    ses = boto3.client("sesv2", region_name="ap-south-1")
+    ses.put_account_suppression_attributes(SuppressedReasons=["BOUNCE", "COMPLAINT"])
+    boto3.client("ses", region_name="ap-south-1").update_account_sending_enabled(Enabled=False)
+    return {"status": "SES_DISABLED"}
+```
+
 4. **Graceful backend degradation:** Rather than crashing request workers with unhandled SDK exceptions, the Spring Boot backend catches `AccessDeniedException` from SES and degrades cleanly to `503 Service Unavailable`.
 
 ## Step 3: Decouple OTP Delivery Behind `@Async` (`ResendOtpEmailSender`)

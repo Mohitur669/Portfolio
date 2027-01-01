@@ -81,7 +81,23 @@ Scrubbing both `getMessage()` and `getFormattedMessage()` ensures parameterized 
 
 ## Step 3: Route Root Appenders Through `LogMaskingAppender` in `logback-spring.xml`
 
-In `logback-spring.xml`, console and rolling-file appenders are nested inside `LogMaskingAppender` instead of attached directly to `<root>`. Because `PiiScrubber.scrub(...)` executes centrally before any child appender writes a byte, sensitive patterns are redacted before touching stdout, local log files, or external log shippers.
+In `logback-spring.xml`, console and rolling-file appenders are nested inside `LogMaskingAppender` instead of attached directly to `<root>`:
+
+```xml
+<!-- backend/src/main/resources/logback-spring.xml -->
+<appender name="SECURE_CONSOLE" class="com.speakit.shared.util.LogMaskingAppender">
+    <appender-ref ref="RAW_CONSOLE" />
+</appender>
+<appender name="SECURE_FILE" class="com.speakit.shared.util.LogMaskingAppender">
+    <appender-ref ref="RAW_FILE" />
+</appender>
+<root level="INFO">
+    <appender-ref ref="SECURE_CONSOLE" />
+    <appender-ref ref="SECURE_FILE" />
+</root>
+```
+
+Because `PiiScrubber.scrub(...)` executes centrally before any child appender writes a byte, sensitive patterns are redacted before touching stdout, local log files, or external log shippers.
 
 ## Lessons & Trade-offs
 

@@ -107,13 +107,37 @@ Expect tables grouped cleanly under `speakit_user`, `speakit_tts`, `speakit_stt`
 
 **Goal:** Track record validity windows (`effective_start_date`, `effective_end_date`) consistently across domains.
 
-Alongside schema segregation, `V3` adds bitemporal validity columns across all 13 tables without editing `V1` or `V2`. That lets features like [permanent DPDP account deletion](/blog/dpdp-account-deletion-and-post-commit-r2-purge) distinguish soft-deleted records from active ones via `effective_end_date`, while still allowing hard-purge queries to target deleted rows too (`findAllStorageObjectsIncludingDeletedByUserId`).
+Alongside schema segregation, `V3` adds bitemporal validity columns across all 13 tables without editing `V1` or `V2`:
+
+```sql
+-- backend/src/main/resources/db/migration/V3__schema_segregation_and_soft_delete.sql
+ALTER TABLE speakit_tts.t_tts_history
+    ADD COLUMN IF NOT EXISTS effective_start_date TIMESTAMPTZ,
+    ADD COLUMN IF NOT EXISTS effective_end_date   TIMESTAMPTZ;
+UPDATE speakit_tts.t_tts_history
+    SET effective_start_date = COALESCE(created_at, CURRENT_TIMESTAMP)
+    WHERE effective_start_date IS NULL;
+ALTER TABLE speakit_tts.t_tts_history
+    ALTER COLUMN effective_start_date SET DEFAULT CURRENT_TIMESTAMP,
+    ALTER COLUMN effective_start_date SET NOT NULL;
+```
+
+That lets [permanent DPDP account deletion](/blog/dpdp-account-deletion-and-post-commit-r2-purge) distinguish soft-deleted records from active ones via `effective_end_date`, while still allowing hard-purge queries to target deleted rows too (`findAllStorageObjectsIncludingDeletedByUserId`).
 
 ### Step 4: Anchor Cross-Domain Calls Around Thin Interfaces
 
 **Goal:** Keep the monolith navigable by letting each domain own its repositories and expose narrow service contracts.
 
-Our codebase dependency graph (6,835 nodes / 18,374 edges) shows `User` (143 edges), `UserRepository` (116 edges), `PlanType` (112 edges), and `SubscriptionService` (82 edges) acting as the central bridges across communities—with **zero import cycles** detected. Notice how `UserRepository` doesn't force callers to hydrate the full `User` entity on every request: hot paths like [JWT session validation](/blog/redis-free-jwt-revocation-and-staged-signup) and [monthly usage quota checks](/blog/multi-provider-tts-router-and-live-flags) read narrow Spring Data interface projections (`UserSessionProjection`, `UsageLedgerProjection`) instead.
+Our codebase dependency graph (6,835 nodes / 18,374 edges) shows `User` (143 edges), `UserRepository` (116 edges), `PlanType` (112 edges), and `SubscriptionService` (82 edges) acting as the central bridges across communities—with **zero import cycles** detected. Hot paths like [monthly usage quota checks](/blog/multi-provider-tts-router-and-live-flags) read narrow Spring Data interface projections instead of hydrating full entities:
+
+```java
+// backend/src/main/java/com/speakit/user/repository/UsageLedgerProjection.java
+public interface UsageLedgerProjection {
+    long getTtsChars();
+    long getSttChars();
+    LocalDate getUsageMonth();
+}
+```
 
 ## The Twist
 

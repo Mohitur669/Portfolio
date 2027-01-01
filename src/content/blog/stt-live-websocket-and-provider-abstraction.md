@@ -72,13 +72,21 @@ Once transcription completes, `SttService` archives the audio via `AudioStorageS
 
 ## Step 3: Authenticate Live WebSocket Handshakes and Gate Plans
 
-For real-time microphone streaming, `LiveSttWebSocketHandler` extends `AbstractWebSocketHandler` and tracks active sessions in a `ConcurrentHashMap<String, LiveSessionContext>`.
+For real-time microphone streaming, `LiveSttWebSocketHandler` extends `AbstractWebSocketHandler` and enforces auth, `PlanType.FREE` rejection, and monthly character quotas before opening any upstream provider connection:
 
-On `afterConnectionEstablished(WebSocketSession session)`, the handler enforces four gates before opening any upstream provider connection:
-1. `webSocketAuthHelper.authenticate(query)` validates the short-lived `WSTicketService` ticket or JWT.
-2. Free-tier accounts (`PlanType.FREE`) are rejected immediately with `CloseStatus.POLICY_VIOLATION` (`"Live Transcription requires a Pro plan or higher"`).
-3. `subscriptionService.hasSpeechToText(...)` and `validateMonthlyCharacterQuota(...)` verify active subscription status and remaining monthly character budget.
-4. If the client requests `"translate"` mode, `effectivePlan.getRank() < PlanType.PRO_PLUS.getRank()` rejects the request with a structured `PLAN_UPGRADE_REQUIRED` JSON error.
+```java
+// LiveSttWebSocketHandler.java
+WebSocketAuthHelper.AuthResult auth = webSocketAuthHelper.authenticate(query);
+if (!auth.isAuthenticated()) {
+    session.close(CloseStatus.POLICY_VIOLATION.withReason("User account inactive"));
+    return;
+}
+User user = auth.user();
+if (user.getPlanType() == null || user.getPlanType() == PlanType.FREE) {
+    session.close(CloseStatus.POLICY_VIOLATION.withReason("Live Transcription requires a Pro plan or higher"));
+    return;
+}
+```
 
 ## Step 4: Buffer Early Microphone Frames During the Upstream Handshake
 
